@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#0B1413" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Sổ tay ngày</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1413; --bg2:#111F1E; --panel:#16302D;
+  --cream:#F2EDE3; --dim:#9BB1AD; --dim2:#6F8582;
+  --brass:#D2AB2E; --brass-d:#8A6E18;
+  --q1:#D9553A; --q2:#3FA795; --q3:#D2AB2E; --q4:#71838F;
+  --hair:rgba(242,237,227,.14);
+}
+*{box-sizing:border-box}
+html{background:#0B1413;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:#0B1413;color:var(--cream);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;min-height:100vh;position:relative;
+}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(900px 460px at 10% -6%, #1D3A36 0%, rgba(11,20,19,0) 65%),
+  radial-gradient(700px 380px at 105% 2%, #23332B 0%, rgba(11,20,19,0) 60%);}
+.bgfill{position:fixed;inset:0;background:#0B1413;z-index:-2}
+.wrap{max-width:960px;margin:0 auto;background:#0B1413;color:var(--cream);
+  padding:max(24px,env(safe-area-inset-top)) 18px 110px}
+.wrap *{color:inherit}
+h2,h3,.brand,.today .d,.tt,.k-name,.vn,.qlabel,.rname,.focus .msg{color:var(--cream)}
+button{font:inherit;cursor:pointer;color:inherit}
+::selection{background:var(--brass);color:#0B1413}
+
+/* masthead */
+.masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:16px;border-bottom:1px solid var(--hair);position:relative}
+.masthead::after{content:"";position:absolute;left:0;bottom:-1px;width:118px;height:2px;background:var(--brass)}
+.brand{font-family:"Playfair Display",serif;font-size:38px;line-height:1;letter-spacing:-.015em;color:var(--cream)}
+.brand em{font-style:italic;color:var(--brass)}
+.tagline{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--dim2);margin-top:9px}
+.streak{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--dim2)}
+.streak b{display:block;font-family:"Playfair Display",serif;font-size:38px;line-height:1;color:var(--brass);
+  font-weight:600;font-style:italic}
+
+/* date */
+.datebar{display:flex;align-items:center;gap:10px;margin:22px 0 8px;flex-wrap:wrap}
+.nav{border:1px solid var(--hair);background:rgba(242,237,227,.05);width:36px;height:36px;border-radius:50%;
+  line-height:1;transition:.16s;font-size:15px}
+.nav:hover,.nav:focus-visible{background:var(--brass);color:#0B1413;border-color:var(--brass)}
+.today{flex:1;min-width:170px}
+.today .d{font-family:"Playfair Display",serif;font-size:26px;line-height:1.1}
+.today .w{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.pill{border:1px solid var(--hair);background:rgba(242,237,227,.04);color:var(--dim);border-radius:999px;
+  padding:6px 15px;font-size:11px;font-family:"IBM Plex Mono",monospace;letter-spacing:.1em;transition:.16s;white-space:nowrap}
+.pill:hover,.pill:focus-visible{border-color:var(--brass);color:var(--brass)}
+
+/* focus */
+.focus{margin:18px 0 36px;border:1px solid var(--hair);border-left:3px solid var(--brass);
+  background:linear-gradient(100deg,rgba(210,171,46,.14),rgba(210,171,46,0) 60%),var(--bg2);
+  padding:16px 18px;border-radius:3px}
+.focus .lb{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
+.focus .msg{margin-top:8px;font-size:16.5px;font-weight:500}
+.focus .sub{margin-top:5px;font-size:13px;color:var(--dim)}
+
+/* sections */
+section{margin-bottom:44px}
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.eyebrow h2{font-family:"Playfair Display",serif;font-size:23px;margin:0;font-weight:600}
+.eyebrow .rule{flex:1;height:1px;background:var(--hair);min-width:16px}
+.eyebrow .meta{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim2)}
+.lede{color:var(--dim);font-size:13.5px;margin:0 0 16px;max-width:640px}
+
+/* compose */
+.compose{border:1px solid var(--hair);background:var(--bg2);border-radius:4px;padding:14px;margin-bottom:18px}
+.compose .row{display:flex;gap:9px}
+input[type=text]{flex:1;font:inherit;padding:12px 14px;border:1px solid var(--hair);background:rgba(0,0,0,.3);
+  color:var(--cream);border-radius:3px;min-width:0}
+input[type=text]::placeholder{color:#66807D}
+input:focus,textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+.addbtn{background:var(--brass);color:#0B1413;border:none;padding:0 20px;border-radius:3px;font-weight:600;transition:.16s}
+.addbtn:hover{background:#E8C13A}
+.qpick{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.qchip{border:1px solid var(--hair);background:transparent;border-radius:999px;padding:6px 13px;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--dim);transition:.16s;display:flex;align-items:center;gap:7px}
+.qchip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.qchip[data-q="1"]{color:var(--q1)}.qchip[data-q="2"]{color:var(--q2)}
+.qchip[data-q="3"]{color:var(--q3)}.qchip[data-q="4"]{color:var(--q4)}
+.qchip[aria-pressed="true"]{background:currentColor;border-color:currentColor}
+.qchip[aria-pressed="true"] .tx{color:#0B1413;font-weight:600}
+.qchip[aria-pressed="true"] .dot{background:#0B1413}
+
+/* matrix axes */
+.matrix{display:grid;grid-template-columns:26px 1fr;gap:10px}
+.axisY{writing-mode:vertical-rl;transform:rotate(180deg);display:grid;grid-template-rows:1fr 1fr;gap:14px}
+.axisY span{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dim2);text-align:center}
+.axisX{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px;grid-column:2}
+.axisX span{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dim2);text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quad{border:1px solid var(--hair);background:var(--bg2);border-radius:4px;overflow:hidden;
+  display:flex;flex-direction:column;min-height:158px;position:relative}
+.quad::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--qc)}
+.quad[data-q="1"]{--qc:var(--q1)}.quad[data-q="2"]{--qc:var(--q2)}
+.quad[data-q="3"]{--qc:var(--q3)}.quad[data-q="4"]{--qc:var(--q4)}
+.quad.prio{background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 42%),var(--panel)}
+.quad[data-q="2"]{box-shadow:inset 0 0 0 1px rgba(63,167,149,.35)}
+.qhead{padding:14px 15px 11px}
+.qtop{display:flex;align-items:baseline;gap:9px}
+.qcode{font-family:"Playfair Display",serif;font-size:22px;color:var(--qc);font-weight:700;line-height:1}
+.qlabel{font-size:14px;font-weight:600}
+.qdesc{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim2);margin-top:6px}
+.qex{font-size:12px;color:var(--dim2);margin-top:6px;font-style:italic}
+ul.tasks{list-style:none;margin:0;padding:0 0 8px}
+ul.tasks li{display:flex;align-items:flex-start;gap:10px;padding:9px 15px;border-top:1px solid var(--hair)}
+.check{flex:none;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--dim2);border-radius:50%;
+  background:transparent;padding:0;display:grid;place-items:center;transition:.16s}
+.check:hover{border-color:var(--qc)}
+.check[data-on="1"]{background:var(--qc);border-color:var(--qc)}
+.check[data-on="1"]::after{content:"";width:5px;height:9px;border:2px solid #0B1413;border-top:0;border-left:0;
+  transform:rotate(42deg) translateY(-1px)}
+.tt{flex:1;font-size:14px;word-break:break-word}
+li.done .tt{text-decoration:line-through;color:var(--dim2)}
+.del{background:none;border:none;color:#5A716E;font-size:17px;line-height:1;padding:0 3px}
+.del:hover{color:var(--q1)}
+.qempty{padding:11px 15px;font-size:12.5px;color:#5A716E;border-top:1px solid var(--hair)}
+
+/* weekly plan */
+.weekhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.roles{display:flex;flex-direction:column;gap:9px}
+.role{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:stretch;
+  border:1px solid var(--hair);background:var(--bg2);border-radius:4px;overflow:hidden}
+.role .rl{background:linear-gradient(90deg,rgba(210,171,46,.16),transparent);padding:11px 12px;
+  border-right:1px solid var(--hair);display:flex;align-items:center;gap:8px}
+.role .idx{font-family:"Playfair Display",serif;font-size:15px;color:var(--brass);flex:none;font-style:italic}
+.role input{width:100%;background:transparent;border:none;color:var(--cream);font:inherit;padding:0;min-width:0}
+.role .rl input{font-weight:600;font-size:13.5px}
+.role .rk{padding:11px 12px;display:flex;align-items:center}
+.role .rk input{font-size:14px}
+.role input:focus{outline:none;border-bottom:1px solid var(--brass)}
+.role input::placeholder{color:#5A716E}
+.role .ract{display:flex;align-items:center;gap:6px;padding:0 10px 0 0}
+.mini{border:1px solid var(--hair);background:transparent;color:var(--dim2);border-radius:999px;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;padding:4px 10px;transition:.16s;white-space:nowrap}
+.mini:hover{border-color:var(--q2);color:var(--q2)}
+.mini.on{background:var(--q2);border-color:var(--q2);color:#0B1413;font-weight:600}
+.role.filled{box-shadow:inset 3px 0 0 var(--brass)}
+.rolebar{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim2)}
+.roletag{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.08em;color:var(--brass);
+  border:1px solid rgba(210,171,46,.4);border-radius:999px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+@media(max-width:640px){ .role{grid-template-columns:1fr} .role .rl{border-right:none;border-bottom:1px solid var(--hair)}
+  .role .ract{padding:0 12px 11px} }
+
+/* circle of influence */
+.circle-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cbox{border:1px solid var(--hair);background:var(--bg2);border-radius:4px;padding:15px;position:relative}
+.cbox.inner{background:linear-gradient(180deg,rgba(63,167,149,.13),transparent 45%),var(--bg2);
+  border-color:rgba(63,167,149,.38)}
+.chead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.chead h3{margin:0;font-family:"Playfair Display",serif;font-size:19px;font-weight:600}
+.cbox.inner .chead h3{color:var(--q2)}
+.cbox.outer .chead h3{color:var(--dim)}
+.ccount{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--dim2);letter-spacing:.12em}
+.cnote{font-size:12.5px;color:var(--dim2);margin-top:5px}
+ul.clist{list-style:none;margin:10px 0 0;padding:0}
+ul.clist li{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--hair);font-size:13.5px}
+.move{background:none;border:1px solid var(--hair);border-radius:999px;color:var(--dim2);font-size:14px;
+  line-height:1;padding:2px 8px;transition:.16s;flex:none}
+.move:hover{border-color:var(--q2);color:var(--q2)}
+.cbar{height:6px;border-radius:999px;background:rgba(242,237,227,.09);overflow:hidden;margin-top:14px}
+.cbar i{display:block;height:100%;background:var(--q2);transition:width .4s}
+
+/* renew */
+.renew{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rcard{border:1px solid var(--hair);background:var(--bg2);border-radius:4px;padding:16px;transition:.18s;text-align:left}
+.rcard:hover{border-color:rgba(210,171,46,.4)}
+.rcard .rname{font-family:"Playfair Display",serif;font-size:21px}
+.rcard .ren{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--brass);margin-top:2px}
+.rcard .rex{font-size:12.5px;color:var(--dim);margin-top:9px}
+.rcard .rmark{margin-top:12px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;
+  border:1px solid var(--hair);border-radius:999px;padding:4px 12px;display:inline-block;color:var(--dim2)}
+.rcard[data-on="1"]{border-color:var(--brass);background:linear-gradient(180deg,rgba(210,171,46,.11),transparent 55%),var(--bg2)}
+.rcard[data-on="1"] .rmark{background:var(--brass);color:#0B1413;border-color:var(--brass);font-weight:600}
+
+/* vocab */
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.word{background:var(--bg2);border:1px solid var(--hair);border-radius:4px;padding:16px;position:relative;transition:.18s}
+.word:hover{border-color:rgba(210,171,46,.4)}
+.word .num{position:absolute;top:11px;right:13px;font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:#4B615E}
+.word .w{font-family:"Playfair Display",serif;font-size:23px;line-height:1.15;padding-right:22px}
+.word .ipa{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--brass);margin:3px 0 10px}
+.word .vn{font-weight:600;font-size:14px}
+.word .ex{font-size:12.5px;color:var(--dim);font-style:italic;margin-top:8px;padding-left:9px;border-left:1px solid var(--hair)}
+.learn{margin-top:13px;background:transparent;border:1px solid var(--hair);color:var(--dim2);border-radius:999px;
+  padding:4px 12px;font-size:10.5px;font-family:"IBM Plex Mono",monospace;letter-spacing:.1em;transition:.16s}
+.learn:hover{border-color:var(--brass);color:var(--brass)}
+.word[data-on="1"]{border-color:var(--brass);background:linear-gradient(180deg,rgba(210,171,46,.1),transparent 55%),var(--bg2)}
+.word[data-on="1"] .learn{background:var(--brass);color:#0B1413;border-color:var(--brass);font-weight:600}
+
+/* topic */
+.know{background:var(--bg2);border:1px solid var(--hair);border-radius:4px;overflow:hidden}
+.know-head{padding:18px 20px;background:linear-gradient(115deg,var(--panel),var(--bg2));
+  border-bottom:1px solid var(--hair);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.know-head .k{font-family:"Playfair Display",serif;font-size:26px;font-style:italic;color:var(--brass)}
+.know-head .c{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim2);margin-left:auto}
+ol.top5{list-style:none;margin:0;padding:4px 0}
+ol.top5 li{display:flex;gap:15px;padding:13px 20px;border-bottom:1px solid var(--hair);align-items:baseline}
+ol.top5 li:last-child{border-bottom:none}
+.rank{font-family:"Playfair Display",serif;font-size:27px;color:var(--brass-d);width:26px;flex:none;line-height:1;font-style:italic}
+.k-name{font-weight:600}
+.k-note{color:var(--dim);font-size:13.5px}
+.know-foot{padding:15px 20px;background:rgba(0,0,0,.24);border-top:1px solid var(--hair);
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.talk{font-size:13.5px;color:var(--dim);flex:1;min-width:200px}
+.talk b{color:var(--brass);font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;display:block;margin-bottom:3px}
+
+/* note & backup */
+textarea{width:100%;min-height:92px;font:inherit;padding:14px;border:1px solid var(--hair);
+  background:var(--bg2);color:var(--cream);border-radius:3px;resize:vertical}
+textarea::placeholder{color:#66807D}
+.backup{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.hint{font-size:12.5px;color:#66807D;flex:1;min-width:200px}
+.credit{margin-top:26px;padding-top:14px;border-top:1px solid var(--hair);font-size:11.5px;color:#5A716E}
+
+/* stamp */
+.stamp{position:fixed;right:18px;bottom:20px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--brass);border:2px solid var(--brass);
+  padding:10px 15px;border-radius:3px;transform:rotate(-7deg) scale(.8);opacity:0;background:rgba(11,20,19,.92);
+  transition:.4s cubic-bezier(.2,1.5,.4,1);pointer-events:none;z-index:20}
+.stamp.on{opacity:1;transform:rotate(-7deg) scale(1)}
+.saving{position:fixed;left:18px;bottom:22px;font-family:"IBM Plex Mono",monospace;font-size:9.5px;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--dim2);opacity:0;transition:.3s;z-index:20}
+.saving.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:640px){
+  .grid,.circle-wrap{grid-template-columns:1fr}
+  .matrix{grid-template-columns:1fr}
+  .axisY{display:none}.axisX{display:none}
+  .brand{font-size:30px}.streak b{font-size:30px}
+  .wrap{padding-left:14px;padding-right:14px}
+}
+</style>
+</head>
+<body>
+<div class="bgfill" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <div class="brand">Sổ tay <em>ngày</em></div>
+      <div class="tagline">Ưu tiên · Ảnh hưởng · Làm mới · Từ vựng · Kiến thức</div>
+    </div>
+    <div class="streak">Chuỗi ngày<b id="streak">0</b></div>
+  </header>
+
+  <div class="datebar">
+    <button class="nav" id="prev" aria-label="Ngày trước">‹</button>
+    <button class="nav" id="next" aria-label="Ngày sau">›</button>
+    <div class="today"><div class="w" id="dow">—</div><div class="d" id="date">—</div></div>
+    <button class="pill" id="todayBtn">Về hôm nay</button>
+  </div>
+
+  <div class="focus">
+    <div class="lb">Tiêu điểm — làm trước</div>
+    <div class="msg" id="focusMsg">—</div>
+    <div class="sub" id="focusSub"></div>
+  </div>
+
+  <section>
+    <div class="eyebrow"><h2>Kế hoạch tuần</h2><div class="rule"></div><div class="meta" id="weekMeta"></div></div>
+    <p class="lede">Mỗi vai trò một “hòn đá lớn” — việc quan trọng nhất của tuần cho vai trò đó.
+      Đặt đá lớn vào lịch trước, cát sỏi sẽ tự lấp chỗ còn lại.</p>
+    <div class="weekhead">
+      <button class="nav" id="wPrev" aria-label="Tuần trước">‹</button>
+      <button class="nav" id="wNext" aria-label="Tuần sau">›</button>
+      <div class="rolebar" id="weekRange">—</div>
+      <button class="pill" id="wReset">Dùng lại vai trò mặc định</button>
+    </div>
+    <div class="roles" id="roles"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Ma trận Quản trị Thời gian</h2><div class="rule"></div><div class="meta" id="taskMeta">0/0</div></div>
+    <p class="lede"><b>Cấp bách:</b> mức độ khẩn cấp phải làm — hoặc có vẻ phải làm — một việc gì.
+      <b>Quan trọng:</b> mức độ một việc đóng góp vào mục đích sống, vai trò, giá trị và mục tiêu của bạn.</p>
+    <div class="compose">
+      <div class="row">
+        <input type="text" id="taskInput" placeholder="Việc cần làm hôm nay…" />
+        <button class="addbtn" id="addBtn">Thêm</button>
+      </div>
+      <div class="qpick" id="qpick">
+        <button class="qchip" data-q="1" aria-pressed="true"><i class="dot"></i><span class="tx">Q1 · Cấp thiết</span></button>
+        <button class="qchip" data-q="2" aria-pressed="false"><i class="dot"></i><span class="tx">Q2 · Hiệu quả</span></button>
+        <button class="qchip" data-q="3" aria-pressed="false"><i class="dot"></i><span class="tx">Q3 · Phân tâm</span></button>
+        <button class="qchip" data-q="4" aria-pressed="false"><i class="dot"></i><span class="tx">Q4 · Lãng phí</span></button>
+      </div>
+    </div>
+    <div class="matrix">
+      <div class="axisX"><span>Cấp bách</span><span>Không cấp bách</span></div>
+      <div class="axisY"><span>Quan trọng</span><span>Không quan trọng</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Vòng tròn Ảnh hưởng</h2><div class="rule"></div><div class="meta" id="circleMeta"></div></div>
+    <p class="lede">Vòng tròn Ảnh hưởng nằm bên trong Vòng tròn Quan tâm nhưng chỉ gồm những thứ ta có khả năng tác động.
+      Ghi ra điều đang bận tâm, rồi xếp nó vào đúng vòng.</p>
+    <div class="compose">
+      <div class="row">
+        <input type="text" id="cInput" placeholder="Điều đang bận tâm…" />
+        <button class="addbtn" id="cAdd">Thêm</button>
+      </div>
+      <div class="qpick" id="cpick">
+        <button class="qchip" data-c="in" aria-pressed="true" style="color:var(--q2)"><i class="dot"></i><span class="tx">Tôi tác động được</span></button>
+        <button class="qchip" data-c="out" aria-pressed="false" style="color:var(--q4)"><i class="dot"></i><span class="tx">Ngoài tầm tác động</span></button>
+      </div>
+    </div>
+    <div class="circle-wrap">
+      <div class="cbox inner">
+        <div class="chead"><h3>Vòng tròn Ảnh hưởng</h3><div class="ccount" id="inCount">0</div></div>
+        <div class="cnote">Nơi đáng dành thời gian. Càng ở đây nhiều, ảnh hưởng càng lớn.</div>
+        <ul class="clist" id="inList"></ul>
+      </div>
+      <div class="cbox outer">
+        <div class="chead"><h3>Vòng tròn Quan tâm</h3><div class="ccount" id="outCount">0</div></div>
+        <div class="cnote">Bận tâm nhưng không tác động được. Ghi nhận rồi buông.</div>
+        <ul class="clist" id="outList"></ul>
+      </div>
+    </div>
+    <div class="cbar"><i id="cBar" style="width:0%"></i></div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Bốn Phương diện Làm mới</h2><div class="rule"></div><div class="meta" id="renewMeta">0/4</div></div>
+    <p class="lede">Liên tục phát triển Con người tổng thể nghĩa là không ngừng Rèn thân, Khai tâm, Mở trí và Định thần.
+      Hôm nay bạn đã chăm được phương diện nào?</p>
+    <div class="renew" id="renew"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Từ vựng hôm nay</h2><div class="rule"></div>
+      <button class="pill" id="shuffleV">Đổi từ khác</button>
+      <div class="meta" id="vocabMeta"></div></div>
+    <div class="vocab" id="vocab"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Kiến thức bàn tròn</h2><div class="rule"></div>
+      <button class="pill" id="shuffleT">Đổi chủ đề</button>
+      <div class="meta" id="topicMeta"></div></div>
+    <div class="know" id="know"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Ghi chú cuối ngày</h2><div class="rule"></div></div>
+    <textarea id="note" placeholder="Hôm nay xong được gì, còn vướng gì…"></textarea>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Sao lưu</h2><div class="rule"></div><div class="meta" id="dbWarn"></div></div>
+    <div class="backup">
+      <button class="pill" id="exportBtn">Xuất dữ liệu</button>
+      <button class="pill" id="importBtn">Nhập dữ liệu</button>
+      <button class="pill" id="resetBtn">Đặt lại vòng nội dung</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+      <span class="hint">Dữ liệu nằm trên máy này. Xuất một file sao lưu trước khi đổi máy.</span>
+    </div>
+    <div id="bkStatus" class="hint" style="margin-top:12px"></div>
+    <div class="credit"><b style="color:var(--cream)">Đinh Công Tài</b> · Kang2tai@gmail.com<br>
+      Ma trận Quản trị Thời gian, Vòng tròn Ảnh hưởng và Bốn Phương diện Làm mới là các mô hình của
+      FranklinCovey, theo 7 Thói quen Hiệu quả. Bản dùng riêng, không phát hành.</div>
+  </section>
+</div>
+
+<div class="stamp" id="stamp">Trọn ngày</div>
+<div class="saving" id="saving">Đã lưu</div>
+
+<script>
+const VOCAB = [
+ ["disbursement","/dɪsˈbɜːsmənt/","giải ngân","The disbursement was made after the collateral was registered."],
+ ["collateral","/kəˈlætərəl/","tài sản bảo đảm","The loan is secured by real estate collateral."],
+ ["remittance","/rɪˈmɪtəns/","chuyển tiền, kiều hối","Inbound remittance volume rose 12% last quarter."],
+ ["settlement","/ˈsetlmənt/","thanh toán bù trừ, tất toán","Settlement occurs two business days after the trade."],
+ ["onboarding","/ˈɒnbɔːdɪŋ/","quy trình tiếp nhận khách hàng mới","Digital onboarding cut account opening to five minutes."],
+ ["due diligence","/djuː ˈdɪlɪdʒəns/","thẩm định","We ran due diligence before approving the facility."],
+ ["compliance","/kəmˈplaɪəns/","tuân thủ","Compliance flagged the transaction for review."],
+ ["screening","/ˈskriːnɪŋ/","sàng lọc (danh sách cấm vận)","Every wire goes through sanctions screening."],
+ ["beneficiary","/ˌbenɪˈfɪʃəri/","người thụ hưởng","The beneficiary bank rejected the payment."],
+ ["reconciliation","/ˌrekənsɪliˈeɪʃn/","đối chiếu số liệu","Daily reconciliation found a mismatch of 2 million."],
+ ["accrual","/əˈkruːəl/","dồn tích, dự thu","Interest accrual starts on the drawdown date."],
+ ["amortisation","/əˌmɔːtaɪˈzeɪʃn/","khấu hao, phân bổ dần","The loan follows a monthly amortisation schedule."],
+ ["leverage","/ˈliːvərɪdʒ/","đòn bẩy tài chính","High leverage raises the risk of default."],
+ ["liquidity","/lɪˈkwɪdəti/","thanh khoản","The branch maintains a strong liquidity buffer."],
+ ["yield","/jiːld/","lợi suất","The bond yield fell after the rate cut."],
+ ["margin","/ˈmɑːdʒɪn/","biên lợi nhuận, ký quỹ","Net interest margin narrowed to 2.8%."],
+ ["fee income","/fiː ˈɪnkʌm/","thu nhập từ phí (thu ngoài lãi)","Fee income now accounts for a fifth of revenue."],
+ ["cross-sell","/krɒs sel/","bán chéo sản phẩm","We cross-sell insurance to payroll customers."],
+ ["retention","/rɪˈtenʃn/","tỷ lệ giữ chân khách hàng","Retention among eKYC customers is above 60%."],
+ ["churn","/tʃɜːn/","tỷ lệ khách hàng rời bỏ","Churn spiked after the fee change."],
+ ["benchmark","/ˈbentʃmɑːk/","chuẩn so sánh","We benchmark against peer branches."],
+ ["forecast","/ˈfɔːkɑːst/","dự báo","The forecast assumes flat credit growth."],
+ ["bottleneck","/ˈbɒtlnek/","điểm nghẽn","Manual approval is the main bottleneck."],
+ ["streamline","/ˈstriːmlaɪn/","tinh gọn quy trình","We streamlined the guarantee issuance process."],
+ ["leverage on","/ˈliːvərɪdʒ ɒn/","tận dụng","Leverage on the existing payroll base."],
+ ["rollout","/ˈrəʊlaʊt/","triển khai ra diện rộng","The rollout starts with three pilot branches."],
+ ["pipeline","/ˈpaɪplaɪn/","danh sách cơ hội đang theo đuổi","The sales pipeline holds 40 corporate leads."],
+ ["contingency","/kənˈtɪndʒənsi/","phương án dự phòng","Keep a contingency plan for system downtime."],
+ ["discrepancy","/dɪsˈkrepənsi/","sai lệch","There is a discrepancy between the two reports."],
+ ["threshold","/ˈθreʃhəʊld/","ngưỡng","Payments above the threshold need dual approval."],
+ ["waiver","/ˈweɪvə/","miễn trừ, miễn phí có điều kiện","We granted a fee waiver for the first year."],
+ ["arrears","/əˈrɪəz/","nợ quá hạn","The customer is three months in arrears."],
+ ["covenant","/ˈkʌvənənt/","điều khoản cam kết trong hợp đồng vay","The borrower breached a financial covenant."],
+ ["underwriting","/ˈʌndəraɪtɪŋ/","thẩm định cấp tín dụng/bảo hiểm","Underwriting standards were tightened."],
+ ["custody","/ˈkʌstədi/","lưu ký","The bank provides custody for foreign funds."],
+ ["clearing","/ˈklɪərɪŋ/","bù trừ","Clearing runs through the national payment system."],
+ ["overdraft","/ˈəʊvədrɑːft/","thấu chi","She has a 50 million overdraft limit."],
+ ["tenor","/ˈtenə/","kỳ hạn khoản vay","The facility has a five-year tenor."],
+ ["drawdown","/ˈdrɔːdaʊn/","rút vốn vay","The first drawdown is scheduled for March."],
+ ["provisioning","/prəˈvɪʒənɪŋ/","trích lập dự phòng","Provisioning costs weighed on profit."],
+ ["utilisation","/ˌjuːtəlaɪˈzeɪʃn/","tỷ lệ sử dụng","Channel utilisation dropped despite user growth."],
+ ["scalable","/ˈskeɪləbl/","có thể mở rộng quy mô","The model must be scalable across branches."],
+ ["turnaround time","/ˈtɜːnəraʊnd taɪm/","thời gian xử lý","Turnaround time fell from two days to four hours."],
+ ["value proposition","/ˈvæljuː ˌprɒpəˈzɪʃn/","giá trị cốt lõi mang lại cho khách hàng","Define the value proposition before pricing."]
+,
+ ["facility","/fəˈsɪləti/","hạn mức tín dụng cấp cho khách hàng","The bank approved a 200 billion credit facility."],
+ ["syndication","/ˌsɪndɪˈkeɪʃn/","đồng tài trợ (nhiều ngân hàng cùng cho vay)","The project was funded through a syndication of five banks."],
+ ["restructuring","/ˌriːˈstrʌktʃərɪŋ/","cơ cấu lại nợ","Debt restructuring extended the tenor by two years."],
+ ["write-off","/ˈraɪt ɒf/","xoá nợ","The bank took a write-off on the non-performing loan."],
+ ["recovery","/rɪˈkʌvəri/","thu hồi nợ","Debt recovery income lifted profit sharply last year."],
+ ["exposure","/ɪkˈspəʊʒə/","dư nợ chịu rủi ro","Our exposure to real estate is capped at 15%."],
+ ["hedging","/ˈhedʒɪŋ/","phòng ngừa rủi ro","The exporter uses forwards for currency hedging."],
+ ["forward contract","/ˈfɔːwəd ˈkɒntrækt/","hợp đồng kỳ hạn","A forward contract locks in the exchange rate."],
+ ["swap","/swɒp/","hoán đổi","An interest rate swap converts floating to fixed."],
+ ["letter of credit","/ˈletər əv ˈkredɪt/","thư tín dụng (L/C)","The importer opened a letter of credit at sight."],
+ ["guarantee","/ˌɡærənˈtiː/","bảo lãnh","We issued a performance guarantee for the contractor."],
+ ["escrow","/ˈeskrəʊ/","tài khoản phong toả trung gian","Funds are held in escrow until delivery."],
+ ["payroll","/ˈpeɪrəʊl/","dịch vụ trả lương","Winning the payroll account brings 300 new customers."],
+ ["merchant","/ˈmɜːtʃənt/","đơn vị chấp nhận thanh toán","Merchant fees are shared with the card scheme."],
+ ["acquiring","/əˈkwaɪərɪŋ/","nghiệp vụ thanh toán thẻ cho đơn vị bán","Card acquiring revenue grew 20% this year."],
+ ["interchange","/ˈɪntətʃeɪndʒ/","phí trao đổi giữa các ngân hàng thẻ","Interchange rates are set by the card network."],
+ ["chargeback","/ˈtʃɑːdʒbæk/","hoàn tiền tranh chấp giao dịch","The customer filed a chargeback for the failed order."],
+ ["fraud","/frɔːd/","gian lận","Real-time monitoring blocked the fraud attempt."],
+ ["legacy system","/ˈleɡəsi ˈsɪstəm/","hệ thống cũ, lỗi thời","The legacy system cannot support real-time reporting."],
+ ["adoption rate","/əˈdɒpʃn reɪt/","tỷ lệ khách hàng chấp nhận sử dụng","Adoption rate among SMEs remains below target."],
+ ["penetration","/ˌpenɪˈtreɪʃn/","tỷ lệ thâm nhập","Digital penetration in the corporate segment is 13%."],
+ ["segmentation","/ˌseɡmenˈteɪʃn/","phân khúc khách hàng","Better segmentation improves campaign response."],
+ ["acquisition","/ˌækwɪˈzɪʃn/","thu hút khách hàng mới; thâu tóm","Customer acquisition cost fell after the app launch."],
+ ["upsell","/ˈʌpsel/","bán sản phẩm cấp cao hơn","We upsell premium cards to high-balance clients."],
+ ["referral","/rɪˈfɜːrəl/","giới thiệu khách hàng","Half of new accounts come from referrals."],
+ ["incentive","/ɪnˈsentɪv/","cơ chế khuyến khích","The incentive scheme rewards fee income, not volume."],
+ ["trade-off","/ˈtreɪd ɒf/","đánh đổi","There is a trade-off between speed and control."],
+ ["constraint","/kənˈstreɪnt/","ràng buộc, hạn chế","Budget is the binding constraint this year."],
+ ["material","/məˈtɪəriəl/","trọng yếu, đáng kể","The difference is not material to the result."],
+ ["marginal","/ˈmɑːdʒɪnl/","biên, không đáng kể","The marginal gain does not justify the cost."],
+ ["cumulative","/ˈkjuːmjələtɪv/","luỹ kế","Cumulative income reached 80 billion by June."],
+ ["year-on-year","/jɪər ɒn jɪə/","so với cùng kỳ năm trước","Fee income rose 18% year-on-year."],
+ ["breakdown","/ˈbreɪkdaʊn/","cơ cấu chi tiết","Give me a breakdown by product line."],
+ ["outlier","/ˈaʊtlaɪə/","điểm dị biệt trong dữ liệu","One outlier distorted the average."],
+ ["proxy","/ˈprɒksi/","chỉ tiêu thay thế để đo lường","Card spending is a proxy for consumer confidence."],
+ ["baseline","/ˈbeɪslaɪn/","mốc gốc để so sánh","Use 2023 as the baseline year."],
+ ["aggregate","/ˈæɡrɪɡət/","tổng hợp, gộp","In aggregate, the branch outperformed the region."],
+ ["attrition","/əˈtrɪʃn/","hao hụt dần (khách hàng, nhân sự)","Attrition among new hires is a concern."],
+ ["dormant","/ˈdɔːmənt/","không phát sinh giao dịch","A third of accounts are dormant."],
+ ["default","/dɪˈfɔːlt/","vỡ nợ; mặc định","The borrower is close to default."],
+ ["delinquency","/dɪˈlɪŋkwənsi/","chậm trả nợ","Delinquency rates ticked up in the retail book."],
+ ["haircut","/ˈheəkʌt/","tỷ lệ chiết khấu giá trị tài sản bảo đảm","Apply a 30% haircut to the listed shares."],
+ ["valuation","/ˌvæljuˈeɪʃn/","định giá","An independent valuation is required annually."],
+ ["depreciation","/dɪˌpriːʃiˈeɪʃn/","khấu hao tài sản; mất giá","Currency depreciation raised import costs."],
+ ["remuneration","/rɪˌmjuːnəˈreɪʃn/","thù lao, đãi ngộ","The remuneration package includes stock options."],
+ ["indemnity","/ɪnˈdemnəti/","bồi thường theo cam kết","The contract includes an indemnity clause."],
+ ["arbitration","/ˌɑːbɪˈtreɪʃn/","trọng tài (giải quyết tranh chấp)","Disputes go to arbitration in Singapore."],
+ ["jurisdiction","/ˌdʒʊərɪsˈdɪkʃn/","thẩm quyền tài phán","The contract falls under Vietnamese jurisdiction."],
+ ["prudential","/pruːˈdenʃl/","an toàn hoạt động (quy định giám sát)","Prudential ratios are reported monthly."],
+ ["stress test","/stres test/","kiểm tra sức chịu đựng","The stress test assumed a 30% property price fall."],
+ ["demand deposit","/dɪˈmɑːnd dɪˈpɒzɪt/","tiền gửi không kỳ hạn","Demand deposits cost the bank almost nothing."],
+ ["time deposit","/taɪm dɪˈpɒzɪt/","tiền gửi có kỳ hạn","A twelve-month time deposit pays 5.2%."],
+ ["current account","/ˈkʌrənt əˈkaʊnt/","tài khoản thanh toán","Salary is credited to the current account monthly."],
+ ["CASA ratio","/ˈkɑːsə ˈreɪʃiəʊ/","tỷ lệ tiền gửi không kỳ hạn","A high CASA ratio lowers the cost of funds."],
+ ["cost of funds","/kɒst əv fʌndz/","chi phí vốn huy động","Rising deposit rates pushed up the cost of funds."],
+ ["net interest margin","/net ˈɪntrəst ˈmɑːdʒɪn/","biên lãi ròng (NIM)","Net interest margin compressed to 2.6% this year."],
+ ["loan-to-deposit ratio","/ləʊn tə dɪˈpɒzɪt ˈreɪʃiəʊ/","tỷ lệ dư nợ trên tiền gửi","Regulators cap the loan-to-deposit ratio at 85%."],
+ ["cost-to-income ratio","/kɒst tə ˈɪnkʌm ˈreɪʃiəʊ/","tỷ lệ chi phí trên thu nhập","The branch improved its cost-to-income ratio to 38%."],
+ ["capital adequacy","/ˈkæpɪtl ˈædɪkwəsi/","an toàn vốn","Capital adequacy stayed above the Basel minimum."],
+ ["risk-weighted assets","/rɪsk ˈweɪtɪd ˈæsets/","tài sản có rủi ro quy đổi","Mortgages carry a lower risk weight than corporate loans."],
+ ["non-performing loan","/nɒn pəˈfɔːmɪŋ ləʊn/","nợ xấu","The non-performing loan ratio edged up to 1.4%."],
+ ["loan loss provision","/ləʊn lɒs prəˈvɪʒn/","dự phòng rủi ro tín dụng","Loan loss provisions ate into quarterly profit."],
+ ["creditworthiness","/ˈkredɪtˌwɜːðinəs/","mức độ tín nhiệm của người vay","Cash flow, not collateral, proves creditworthiness."],
+ ["credit limit","/ˈkredɪt ˈlɪmɪt/","hạn mức tín dụng","We raised her credit limit after two clean years."],
+ ["debt service","/det ˈsɜːvɪs/","nghĩa vụ trả nợ gốc và lãi","Debt service consumes 40% of the firm's cash flow."],
+ ["refinancing","/ˌriːˈfaɪnænsɪŋ/","tái cấp vốn, đảo nợ","The company is refinancing at a lower rate."],
+ ["working capital","/ˈwɜːkɪŋ ˈkæpɪtl/","vốn lưu động","The facility funds working capital, not fixed assets."],
+ ["receivables","/rɪˈsiːvəblz/","khoản phải thu","Receivables financing unlocks cash before payment falls due."],
+ ["payables","/ˈpeɪəblz/","khoản phải trả","Stretching payables strained supplier relations."],
+ ["cash flow statement","/kæʃ fləʊ ˈsteɪtmənt/","báo cáo lưu chuyển tiền tệ","Profit looks fine, but the cash flow statement does not."],
+ ["insolvency","/ɪnˈsɒlvənsi/","mất khả năng thanh toán","Insolvency triggers the acceleration clause."],
+ ["bankruptcy","/ˈbæŋkrəptsi/","phá sản","The court opened bankruptcy proceedings in May."],
+ ["liquidation","/ˌlɪkwɪˈdeɪʃn/","thanh lý","Collateral liquidation recovered only half the debt."],
+ ["moratorium","/ˌmɒrəˈtɔːriəm/","tạm hoãn nghĩa vụ trả nợ","A three-month moratorium was granted after the storm."],
+ ["unsecured loan","/ˌʌnsɪˈkjʊəd ləʊn/","cho vay tín chấp","Unsecured lending carries a higher risk premium."],
+ ["mortgage","/ˈmɔːɡɪdʒ/","cho vay thế chấp nhà ở","Mortgage demand recovered as rates eased."],
+ ["interbank market","/ˈɪntəbæŋk ˈmɑːkɪt/","thị trường liên ngân hàng","Overnight interbank rates spiked before the holiday."],
+ ["repo","/ˈriːpəʊ/","hợp đồng mua lại (cầm cố giấy tờ có giá)","The central bank injected liquidity through repos."],
+ ["certificate of deposit","/səˈtɪfɪkət əv dɪˈpɒzɪt/","chứng chỉ tiền gửi","The bank issued certificates of deposit to lengthen funding."],
+ ["treasury bill","/ˈtreʒəri bɪl/","tín phiếu kho bạc","Treasury bills mature in under one year."],
+ ["coupon","/ˈkuːpɒn/","lãi suất danh nghĩa của trái phiếu","The bond pays a 6% annual coupon."],
+ ["bond issuance","/bɒnd ˈɪʃuːəns/","phát hành trái phiếu","Corporate bond issuance slowed sharply."],
+ ["credit rating","/ˈkredɪt ˈreɪtɪŋ/","xếp hạng tín nhiệm","The sovereign credit rating was upgraded to BB+."],
+ ["investment grade","/ɪnˈvestmənt ɡreɪd/","hạng đầu tư (an toàn)","Only investment grade paper qualifies as collateral."],
+ ["reserve requirement","/rɪˈzɜːv rɪˈkwaɪəmənt/","tỷ lệ dự trữ bắt buộc","Cutting the reserve requirement freed up lending capacity."],
+ ["monetary policy","/ˈmʌnɪtri ˈpɒləsi/","chính sách tiền tệ","Monetary policy turned accommodative in the second half."],
+ ["fiscal policy","/ˈfɪskl ˈpɒləsi/","chính sách tài khoá","Fiscal policy leaned on public investment."],
+ ["policy rate","/ˈpɒləsi reɪt/","lãi suất điều hành","A 50 basis point cut in the policy rate is expected."],
+ ["basis point","/ˈbeɪsɪs pɔɪnt/","điểm cơ bản (0,01%)","Deposit rates fell by 25 basis points."],
+ ["floating rate","/ˈfləʊtɪŋ reɪt/","lãi suất thả nổi","The loan switches to a floating rate after year one."],
+ ["compound interest","/ˈkɒmpaʊnd ˈɪntrəst/","lãi kép","Compound interest works against the borrower."],
+ ["spread","/spred/","chênh lệch lãi suất","The lending spread widened to 3.1%."],
+ ["inflation","/ɪnˈfleɪʃn/","lạm phát","Headline inflation stayed within the 4% target."],
+ ["recession","/rɪˈseʃn/","suy thoái kinh tế","Two quarters of contraction define a recession."],
+ ["money supply","/ˈmʌni səˈplaɪ/","cung tiền","Money supply growth outpaced credit growth."],
+ ["foreign direct investment","/ˈfɒrən dəˈrekt ɪnˈvestmənt/","đầu tư trực tiếp nước ngoài","Disbursed FDI reached a record last year."],
+ ["balance of payments","/ˈbæləns əv ˈpeɪmənts/","cán cân thanh toán quốc tế","A surplus in the balance of payments supports the currency."],
+ ["sovereign debt","/ˈsɒvrɪn det/","nợ công quốc gia","Sovereign debt remains below the statutory ceiling."]
+];
+
+const TOPICS = [
+["Rượu vang","5 giống nho đỏ nên biết tên",[
+ ["Cabernet Sauvignon","Đậm, chát mạnh, hương lý chua đen — trụ cột của Bordeaux và Napa."],
+ ["Merlot","Mềm, tròn, dễ uống; thường pha cùng Cabernet cho bớt gắt."],
+ ["Pinot Noir","Nhẹ, thanh, hương anh đào; đặc sản Bourgogne, khó trồng nhất."],
+ ["Syrah / Shiraz","Hương tiêu đen, khói; tên Syrah ở Pháp, Shiraz ở Úc."],
+ ["Sangiovese","Nho chủ đạo của Chianti (Ý), chua sáng, rất hợp món cà chua."]],
+ "Khi được mời vang, hỏi “giống nho gì?” luôn an toàn hơn khen ngon."],
+
+["Whisky","5 dòng lớn phân theo xuất xứ",[
+ ["Scotch","Từ Scotland, tối thiểu 3 năm trong thùng gỗ; vùng Islay nổi tiếng vị khói than bùn."],
+ ["Bourbon","Mỹ, ít nhất 51% ngô, ủ thùng sồi mới cháy xém — ngọt vani."],
+ ["Irish whiskey","Ireland, thường chưng cất 3 lần nên mượt và nhẹ."],
+ ["Japanese whisky","Học kỹ thuật Scotch, phong cách tinh tế, cân bằng; Yamazaki, Hakushu."],
+ ["Rye","Ít nhất 51% lúa mạch đen, vị cay hơn bourbon, nền của cocktail Manhattan."]],
+ "“Single malt” = một nhà máy, một loại mạch nha — không có nghĩa là một thùng."],
+
+["Cà phê","5 cách pha phổ biến",[
+ ["Espresso","Nén 7–9 gam bột, ép dưới 9 bar trong 25–30 giây."],
+ ["Phin Việt Nam","Nhỏ giọt chậm, tỷ lệ đặc, thường dùng robusta rang đậm."],
+ ["Pour over (V60)","Rót tay theo vòng, tách rõ hương trái cây của arabica."],
+ ["French press","Ngâm 4 phút rồi ép; giữ nhiều dầu nên body dày."],
+ ["Cold brew","Ngâm lạnh 12–18 tiếng, ít axit, ngọt hậu."]],
+ "Arabica thơm và chua thanh; robusta đắng, đậm, gấp đôi caffeine."],
+
+["Trà","5 loại chia theo mức oxy hoá",[
+ ["Trà xanh","Diệt men sớm nên gần như không oxy hoá; Nhật hấp, Trung Quốc sao chảo."],
+ ["Trà trắng","Búp non phơi nhẹ, ít can thiệp nhất, vị thanh."],
+ ["Ô long","Oxy hoá một phần 10–70%; biến hoá hương rộng nhất."],
+ ["Hồng trà","Oxy hoá hoàn toàn — phương Tây gọi là black tea."],
+ ["Phổ nhĩ","Lên men vi sinh và ủ lâu năm, càng để càng có giá."]],
+ "Trà shan tuyết cổ thụ Hà Giang là mặt hàng Việt Nam được giới sành trà quốc tế săn."],
+
+["Đồng hồ","5 thương hiệu và điều làm nên tên tuổi",[
+ ["Patek Philippe","Đỉnh của cơ khí phức tạp, giữ giá tốt nhất thị trường đấu giá."],
+ ["Rolex","Chuẩn công cụ bền bỉ, thanh khoản cao như một loại tài sản."],
+ ["Audemars Piguet","Royal Oak 1972 khai sinh khái niệm đồng hồ thép cao cấp."],
+ ["Omega","Speedmaster theo phi hành gia lên Mặt Trăng năm 1969."],
+ ["Grand Seiko","Đánh bóng Zaratsu và bộ máy Spring Drive kim trôi mượt."]],
+ "Hỏi “bộ máy in-house hay ébauche?” là câu của người trong nghề."],
+
+["Xì gà","5 điều tối thiểu nên biết",[
+ ["Cuba vs. Dominica","Cuba đậm và đất; Dominica, Nicaragua nhẹ và ngọt hơn."],
+ ["Vitola","Tên gọi kích cỡ: Robusto, Churchill, Corona, Toro…"],
+ ["Độ ẩm 68–72%","Bảo quản trong humidor, ẩm sai là hỏng cả hộp."],
+ ["Không hít vào phổi","Vị nằm ở khoang miệng, nhả khói chậm."],
+ ["Không dập tắt","Đặt xuống cho tự tàn, dập sẽ tạo mùi khét."]],
+ "Cohiba, Montecristo, Partagás là ba cái tên hầu như bàn nào cũng nhắc."],
+
+["Bia","5 phong cách nền tảng",[
+ ["Lager","Lên men chìm, lạnh, lâu; trong, sạch, dễ uống."],
+ ["Pilsner","Nhánh lager Séc, đắng houblon rõ, màu vàng sáng."],
+ ["IPA","Nhiều hoa bia, đắng và thơm trái cây, nồng độ cao."],
+ ["Stout","Mạch nha rang, vị cà phê – chocolate; Guinness là đại diện."],
+ ["Wheat beer","Lúa mì, đục, hương chuối và đinh hương (bia Đức Weissbier)."]],
+ "Bia thủ công Việt Nam hay dùng nguyên liệu bản địa: cà phê, chanh dây, gừng."],
+
+["Ẩm thực Nhật","5 món và điểm cốt lõi",[
+ ["Sushi","Linh hồn nằm ở cơm trộn giấm (shari), không phải cá."],
+ ["Sashimi","Chỉ là cá lát — không có cơm, nên không phải sushi."],
+ ["Ramen","Phân theo nước dùng: shoyu, shio, miso, tonkotsu."],
+ ["Tempura","Bột lạnh, dầu nóng, chiên nhanh cho vỏ mỏng ráo."],
+ ["Kaiseki","Bữa nhiều món theo mùa, chuẩn mực của ẩm thực cao cấp Nhật."]],
+ "Rót rượu cho người bên cạnh, để họ rót lại cho mình — phép lịch sự bàn tiệc Nhật."],
+
+["Michelin","5 điều về hệ thống sao",[
+ ["Một sao","Rất tốt trong hạng mục của mình, đáng dừng chân."],
+ ["Hai sao","Xuất sắc, đáng đi đường vòng để ăn."],
+ ["Ba sao","Đáng cả một chuyến đi riêng."],
+ ["Bib Gourmand","Ngon, giá phải chăng — không phải sao nhưng rất được săn."],
+ ["Việt Nam từ 2023","Hà Nội và TP.HCM vào danh sách; sau đó có thêm Đà Nẵng."]],
+ "Sao chấm cho nhà hàng và đồ ăn, không chấm cho đầu bếp hay không gian."],
+
+["Thương hiệu xa xỉ","5 tập đoàn và cái tên chủ lực",[
+ ["LVMH","Louis Vuitton, Dior, Tiffany, Moët Hennessy — lớn nhất ngành."],
+ ["Kering","Gucci, Saint Laurent, Balenciaga, Bottega Veneta."],
+ ["Richemont","Cartier, Van Cleef & Arpels, IWC, Jaeger-LeCoultre."],
+ ["Hermès","Độc lập, gia đình kiểm soát; Birkin gần như không giảm giá bao giờ."],
+ ["Chanel","Tư nhân, không niêm yết, không bán hàng thời trang qua thương mại điện tử."]],
+ "Ngành này bán sự khan hiếm; tăng giá đều là chiến lược chứ không phải lạm phát."],
+
+["Bóng đá","5 danh hiệu lớn nhất cấp CLB & đội tuyển",[
+ ["World Cup","4 năm một lần, giải đấu được xem nhiều nhất hành tinh."],
+ ["Champions League","Cúp CLB châu Âu; Real Madrid giữ kỷ lục vô địch."],
+ ["Ngoại hạng Anh","Giải quốc nội có doanh thu bản quyền cao nhất."],
+ ["Copa Libertadores","Cúp CLB Nam Mỹ, không khí cuồng nhiệt bậc nhất."],
+ ["Euro","Giải châu Âu, mật độ đội mạnh cao hơn cả World Cup."]],
+ "Ballon d'Or là giải cá nhân do nhà báo bình chọn, không phải danh hiệu tập thể."],
+
+["Golf","5 khái niệm để không lạc lõng",[
+ ["Par","Số gậy chuẩn cho một hố; sân 18 hố thường par 72."],
+ ["Birdie / Bogey","Ít hơn par một gậy / nhiều hơn par một gậy."],
+ ["Handicap","Chỉ số trình độ, cho phép người chênh lệch vẫn đấu công bằng."],
+ ["Bốn major","Masters, PGA Championship, US Open, The Open."],
+ ["Etiquette","Im lặng khi người khác đánh, sửa vết bóng, chơi nhanh."]],
+ "Rất nhiều quan hệ kinh doanh ở Việt Nam được chốt trên 18 hố."],
+
+["Kinh tế vĩ mô","5 chỉ số đọc báo nào cũng gặp",[
+ ["GDP","Tổng giá trị hàng hoá dịch vụ tạo ra trong kỳ."],
+ ["CPI","Chỉ số giá tiêu dùng — thước đo lạm phát phổ biến nhất."],
+ ["Lãi suất điều hành","Công cụ chính của ngân hàng trung ương để ghìm hoặc kích cầu."],
+ ["Tỷ giá","Giá đồng nội tệ so với ngoại tệ; tác động trực tiếp lên nhập khẩu."],
+ ["Cán cân thương mại","Xuất khẩu trừ nhập khẩu; Việt Nam nhiều năm xuất siêu."]],
+ "Lạm phát cao thường kéo lãi suất lên, và lãi suất lên thì NIM ngân hàng biến động."],
+
+["Nghệ thuật","5 trường phái nhận diện nhanh",[
+ ["Ấn tượng","Vệt cọ rời, bắt ánh sáng khoảnh khắc; Monet, Renoir."],
+ ["Hậu ấn tượng","Cảm xúc và cấu trúc mạnh hơn; Van Gogh, Cézanne."],
+ ["Lập thể","Bẻ vật thể thành mặt phẳng nhiều góc nhìn; Picasso, Braque."],
+ ["Siêu thực","Logic giấc mơ; Dalí, Magritte."],
+ ["Biểu hiện trừu tượng","Bỏ hình, chỉ còn nhịp và màu; Pollock, Rothko."]],
+ "Tranh sơn mài và lụa Việt Nam (Nguyễn Gia Trí, Lê Phổ) đang có giá rất cao ở sàn quốc tế."],
+
+["Nhạc cổ điển","5 tác phẩm ai cũng từng nghe",[
+ ["Beethoven — Giao hưởng số 5","Bốn nốt mở đầu nổi tiếng nhất lịch sử âm nhạc."],
+ ["Vivaldi — Bốn mùa","Bốn concerto violin, mỗi bản một mùa."],
+ ["Mozart — Eine kleine Nachtmusik","Serenade nhẹ, sáng, hay dùng trong tiệc."],
+ ["Chopin — Nocturne Op.9 No.2","Piano trữ tình, chuẩn mực của sự lãng mạn."],
+ ["Dvořák — Giao hưởng số 9 “Tân thế giới”","Viết ở Mỹ, phảng phất dân ca."]],
+ "Concerto: một nhạc cụ độc tấu đối thoại với dàn nhạc. Symphony: cả dàn nhạc."],
+
+["Sách kinh doanh","5 cuốn hay được trích dẫn",[
+ ["Tư duy nhanh và chậm — Kahneman","Hai hệ thống tư duy và các thiên kiến quyết định."],
+ ["Từ tốt đến vĩ đại — Jim Collins","Vì sao vài công ty bứt lên còn phần lớn thì không."],
+ ["Thiên nga đen — Taleb","Sự kiện hiếm, tác động lớn, luôn được giải thích sau khi xảy ra."],
+ ["Khởi nghiệp tinh gọn — Ries","Xây – đo – học, thử nhanh với chi phí thấp."],
+ ["Nguyên tắc — Ray Dalio","Ra quyết định bằng hệ nguyên tắc minh bạch."]],
+ "Trích một ý cụ thể trong sách luôn thuyết phục hơn khen chung chung là sách hay."],
+
+["Du lịch","5 điểm đến kinh điển và lý do",[
+ ["Kyoto","Đền chùa, vườn thiền, mùa lá đỏ tháng 11."],
+ ["Rome","Ba tầng lịch sử chồng lên nhau trong bán kính đi bộ."],
+ ["Istanbul","Cây cầu giữa châu Âu và châu Á, cả nghĩa đen lẫn văn hoá."],
+ ["Reykjavík","Cửa ngõ cực quang, suối nước nóng, đường vành đai Iceland."],
+ ["Hà Giang","Cao nguyên đá Đồng Văn, một trong những cung đường đẹp nhất Việt Nam."]],
+ "Hỏi người đối diện “chuyến đi nào anh/chị muốn quay lại nhất?” luôn mở được câu chuyện."],
+
+["Rượu mạnh khác","5 dòng ngoài whisky",[
+ ["Cognac","Brandy vùng Cognac, Pháp; cấp VS, VSOP, XO theo tuổi ủ."],
+ ["Rum","Từ mía; Caribe là quê hương, nền của Mojito và Daiquiri."],
+ ["Gin","Hương chủ đạo là quả bách xù (juniper); linh hồn của Martini."],
+ ["Tequila","Từ cây thùa xanh, chỉ được làm ở vài bang của Mexico."],
+ ["Sake","Thực chất lên men từ gạo — gần bia hơn là rượu mạnh."]],
+ "XO nghĩa là ủ tối thiểu 10 năm theo quy định hiện hành của Cognac."],
+
+["Đàm phán","5 nguyên tắc dùng được ngay",[
+ ["BATNA","Phương án tốt nhất nếu không đạt thoả thuận — nguồn gốc của thế mạnh."],
+ ["Neo giá","Con số đưa ra đầu tiên định khung cho cả cuộc thương lượng."],
+ ["Tách người khỏi vấn đề","Căng với vấn đề, mềm với con người."],
+ ["Hỏi vì sao","Tìm lợi ích phía sau lập trường, thường có nhiều dư địa hơn."],
+ ["Im lặng","Khoảng lặng sau đề nghị thường khiến phía kia tự nhượng bộ."]],
+ "Người chuẩn bị kỹ BATNA hiếm khi phải doạ bỏ bàn đàm phán."],
+
+["Ẩm thực Việt","5 món và điều ít người nói đúng",[
+ ["Phở","Bắc thanh, Nam ngọt và nhiều rau; nước dùng ninh xương 6–8 tiếng."],
+ ["Bún bò Huế","Mắm ruốc và sả là hai thứ định danh, không phải độ cay."],
+ ["Bánh mì","Vỏ giòn ruột rỗng — kết quả của khí hậu và bột Việt Nam."],
+ ["Cao lầu","Chỉ đúng vị ở Hội An vì sợi cần nước giếng Bá Lễ và tro củi Cù Lao Chàm."],
+ ["Chả cá Lã Vọng","Nghệ, mẻ, thì là — món đặt tên cho cả một con phố Hà Nội."]],
+ "Nước mắm truyền thống tính theo độ đạm; trên 30 độ đạm là loại ngon."]
+,
+
+["Champagne","5 điều để gọi đúng và uống đúng",[
+ ["Chỉ vùng Champagne","Sủi tăm nơi khác phải gọi tên khác: Crémant, Prosecco, Cava."],
+ ["Brut","Mức ngọt phổ biến nhất; Extra Brut khô hơn, Sec lại ngọt hơn."],
+ ["Blanc de Blancs","Làm hoàn toàn từ nho Chardonnay, thanh và sắc."],
+ ["Vintage","Chỉ làm vào năm nho đẹp; còn lại là Non-Vintage pha nhiều năm."],
+ ["Ly flute hay tulip","Giữ bọt lâu; ly loe miệng làm bay hương rất nhanh."]],
+ "Mở chai đúng cách là xoay chai chứ không xoay nút, và không để nổ to."],
+
+["Cocktail","5 ly kinh điển nên thuộc công thức",[
+ ["Martini","Gin và vermouth khô, khuấy chứ không lắc, vỏ chanh hoặc ô liu."],
+ ["Negroni","Gin, Campari, vermouth đỏ chia đều ba phần."],
+ ["Old Fashioned","Whisky, đường, bitters — công thức cocktail cổ nhất còn dùng."],
+ ["Margarita","Tequila, rượu cam, nước chanh xanh, viền muối."],
+ ["Mojito","Rum trắng, bạc hà, đường, chanh, soda."]],
+ "Lắc dùng cho ly có nước trái cây; khuấy dùng cho ly toàn rượu mạnh."],
+
+["Vang trắng","5 giống nho nên biết",[
+ ["Chardonnay","Biến hoá nhất: thùng gỗ cho bơ vani, thép cho khoáng sắc."],
+ ["Sauvignon Blanc","Chua sáng, hương cỏ và chanh; Marlborough của New Zealand nổi bật."],
+ ["Riesling","Có thể rất khô hoặc rất ngọt, luôn giữ độ chua cao; đặc sản Đức."],
+ ["Pinot Grigio","Nhẹ, trung tính, dễ uống, hợp khai vị."],
+ ["Gewürztraminer","Thơm nồng hoa hồng và vải, rất hợp món cay châu Á."]],
+ "Vang trắng phục vụ 8–12°C; quá lạnh là mất gần hết hương."],
+
+["Phô mai","5 nhóm phân theo cách làm",[
+ ["Tươi","Không ủ, ăn ngay: mozzarella, ricotta, phô mai dê tươi."],
+ ["Vỏ mềm","Vỏ mốc trắng, ruột chảy: Brie, Camembert."],
+ ["Bán cứng","Ủ vài tháng, dễ ăn: Gouda, Comté, Cheddar."],
+ ["Cứng lâu năm","Ủ 1–3 năm, mặn và giòn tinh thể: Parmigiano Reggiano."],
+ ["Vân xanh","Cấy mốc xanh, vị mạnh: Roquefort, Gorgonzola, Stilton."]],
+ "Cắt phô mai luôn theo hướng giữ được tỷ lệ vỏ và ruột cho mỗi miếng."],
+
+["Thịt bò cao cấp","5 khái niệm hay gặp trên thực đơn",[
+ ["Wagyu","Giống bò Nhật, vân mỡ dày; Kobe chỉ là một vùng của Wagyu."],
+ ["Marbling","Vân mỡ trong thớ thịt — yếu tố quyết định giá."],
+ ["Dry-aged","Treo khô 3–6 tuần, thịt đậm và mềm hơn hẳn."],
+ ["USDA Prime","Hạng cao nhất của Mỹ, chỉ khoảng 2–3% sản lượng."],
+ ["Độ chín","Rare, medium rare, medium… phần thăn nên dừng ở medium rare."]],
+ "Thịt cần nghỉ vài phút sau khi nướng, cắt ngay là chảy hết nước ngọt."],
+
+["Hải sản cao cấp","5 món và điều cần biết",[
+ ["Trứng cá tầm","Beluga, Ossetra, Sevruga theo loài cá; ăn bằng thìa xà cừ, không dùng kim loại."],
+ ["Hàu","Vị đổi theo vùng nước; Pháp có Fine de Claire, Gillardeau."],
+ ["Tôm hùm","Maine có càng lớn; tôm hùm gai không càng, ngọt thịt."],
+ ["Cua hoàng đế","Từ biển lạnh Bắc Thái Bình Dương, chỉ lấy phần chân."],
+ ["Cá ngừ vây xanh","Phần otoro béo nhất, được đấu giá cao nhất chợ Toyosu."]],
+ "Hải sản sống nên đi cùng vang trắng chua hoặc champagne, tránh vang đỏ chát."],
+
+["Chocolate","5 điều phân biệt hàng thật hàng thường",[
+ ["% cacao","Tỷ lệ khối cacao; 70% là mốc quen thuộc của dòng đắng."],
+ ["Chocolate trắng","Chỉ có bơ cacao, không có khối cacao nên không đắng."],
+ ["Bean to bar","Nhà sản xuất làm từ hạt đến thanh, kiểm soát toàn bộ."],
+ ["Conching","Đảo trộn nhiều giờ cho mịn — quyết định độ mượt."],
+ ["Tempering","Ủ nhiệt đúng cách cho thanh bóng và gãy giòn."]],
+ "Việt Nam có cacao Bến Tre, Đắk Lắk được các hãng châu Âu đánh giá cao."],
+
+["Nước hoa","5 khái niệm để chọn không sai",[
+ ["Nồng độ","Parfum đậm nhất, rồi Eau de Parfum, Eau de Toilette, Eau de Cologne."],
+ ["Tầng hương","Hương đầu bay nhanh, hương giữa là cốt lõi, hương cuối lưu lâu nhất."],
+ ["Nhóm hương","Citrus, hoa cỏ, gỗ, phương Đông, hương thơm thảo mộc."],
+ ["Sillage","Vệt hương để lại khi đi qua — công sở nên chọn nhẹ."],
+ ["Thử trên da","Mỗi người một nền da, thử trên giấy không phản ánh đúng."]],
+ "Tối đa ba lần xịt cho môi trường công sở; xịt vào cổ tay rồi chà xát là làm gãy hương."],
+
+["Âu phục","5 nguyên tắc mặc vest chuẩn",[
+ ["Vai","Đường may vai phải trùng đúng khớp vai; sai chỗ này là không sửa được."],
+ ["Cúc","Áo hai cúc chỉ cài cúc trên, không bao giờ cài cúc cuối."],
+ ["Tay áo","Hở 1–1,5 cm măng sét sơ mi ra ngoài."],
+ ["Màu nền","Navy và xám than dùng được mọi dịp; đen dành cho lễ tang và tiệc tối."],
+ ["Giày","Nâu hợp navy và xám; đen trang trọng nhất; thắt lưng cùng màu giày."]],
+ "Vest may sẵn vừa vai là mua được — mọi thứ còn lại thợ đều sửa được."],
+
+["Nghi thức bàn ăn Âu","5 quy tắc dùng được ngay",[
+ ["Dao dĩa","Dùng từ ngoài vào trong theo thứ tự món."],
+ ["Khăn ăn","Đặt lên đùi khi ngồi; rời bàn thì để lên ghế, xong bữa để bên trái đĩa."],
+ ["Báo hiệu đã xong","Dao dĩa đặt song song hướng 4 giờ trên đĩa."],
+ ["Ly","Ly nước bên trái, ly rượu bên phải theo đĩa của bạn."],
+ ["Nâng ly","Nhìn vào mắt người đối diện; ly vang cầm ở chân ly."]],
+ "Chủ tiệc là người bắt đầu ăn trước và cũng là người ra hiệu kết thúc."],
+
+["Xe hạng sang","5 thương hiệu và tính cách",[
+ ["Mercedes-Benz","Sang trọng và êm, chuẩn mực của xe dành cho người được chở."],
+ ["BMW","Thiên về cảm giác lái, cân bằng trục trước sau."],
+ ["Audi","Công nghệ và hệ dẫn động bốn bánh quattro."],
+ ["Lexus","Độ hoàn thiện và độ bền, dịch vụ sau bán hàng nổi tiếng."],
+ ["Porsche","Xe thể thao dùng hằng ngày được; 911 là biểu tượng."]],
+ "Rolls-Royce và Bentley thuộc nhóm trên nữa, và đều do các hãng Đức sở hữu."],
+
+["Hàng không","5 điều người bay nhiều đều biết",[
+ ["Hạng ghế","Economy, Premium Economy, Business, First — chênh nhau ở ghế nằm phẳng."],
+ ["Liên minh","Star Alliance, SkyTeam, oneworld; Vietnam Airlines thuộc SkyTeam."],
+ ["Dặm bay","Tích luỹ theo hạng vé, không theo quãng đường thuần tuý."],
+ ["Phòng chờ","Vào theo hạng vé, hạng thẻ hội viên hoặc thẻ tín dụng cao cấp."],
+ ["Chọn chỗ","Hàng ghế trước lên xuống nhanh; cạnh cửa thoát hiểm rộng chân."]],
+ "Với chuyến bay đêm dài, ghế nằm phẳng hoàn toàn đáng giá hơn mọi tiện ích khác."],
+
+["Khách sạn cao cấp","5 điều phân biệt đẳng cấp",[
+ ["Nhóm thương hiệu","Four Seasons, Aman, Ritz-Carlton, Mandarin Oriental, Park Hyatt."],
+ ["Concierge","Bộ phận lo mọi việc ngoài phòng ở; dùng tốt là tiết kiệm cả chuyến đi."],
+ ["Hạng phòng","Deluxe, Executive, Suite — khác nhau ở diện tích và quyền vào phòng chờ."],
+ ["Nhận phòng sớm","Thường được nếu là hội viên, và luôn nên hỏi trước khi đến."],
+ ["Tiền tip","Ở châu Á thường không bắt buộc; ở Mỹ và châu Âu là thông lệ."]],
+ "Aman và Six Senses thiên về nghỉ dưỡng riêng tư; Four Seasons mạnh ở dịch vụ chuẩn hoá."],
+
+["Kim cương","5 chữ C và điều ít ai nói",[
+ ["Carat","Trọng lượng, không phải kích thước; giá tăng vọt ở các mốc tròn."],
+ ["Cut","Giác cắt — yếu tố quyết định độ lấp lánh, quan trọng nhất trong bốn."],
+ ["Color","Thang từ D (không màu) xuống Z; D–F là nhóm cao nhất."],
+ ["Clarity","Độ tinh khiết; từ VS2 trở lên mắt thường khó thấy tì vết."],
+ ["Certificate","Giấy giám định GIA là chuẩn được tin cậy nhất."]],
+ "Kim cương nuôi trong phòng thí nghiệm giống hệt về hoá học nhưng rẻ hơn nhiều lần."],
+
+["Vàng & kim loại quý","5 điều cơ bản",[
+ ["Tuổi vàng","24K là nguyên chất; 18K là 75% vàng, cứng hơn nên hợp làm trang sức."],
+ ["Giá thế giới","Tính bằng USD trên ounce (khoảng 31,1 gam)."],
+ ["Vàng miếng vs. nhẫn trơn","Miếng thương hiệu thường có chênh lệch mua bán rộng hơn."],
+ ["Vai trò trú ẩn","Giá thường tăng khi lạm phát cao hoặc bất ổn địa chính trị."],
+ ["Bạc, bạch kim","Bạc biến động mạnh hơn vì có nhu cầu công nghiệp lớn."]],
+ "Chênh lệch giá mua – bán là chi phí thực sự khi đầu tư vàng vật chất."],
+
+["Chứng khoán","5 chỉ số đọc bảng điện nào cũng gặp",[
+ ["P/E","Giá trên lợi nhuận mỗi cổ phần — bao nhiêu năm lãi thì hoàn vốn."],
+ ["P/B","Giá trên giá trị sổ sách; hay dùng để định giá ngân hàng."],
+ ["ROE","Lợi nhuận trên vốn chủ sở hữu — thước đo hiệu quả sử dụng vốn."],
+ ["EPS","Lợi nhuận trên mỗi cổ phiếu."],
+ ["Vốn hoá","Giá nhân số cổ phiếu lưu hành — quy mô thị trường của doanh nghiệp."]],
+ "Cổ phiếu ngân hàng thường được định giá theo P/B hơn là P/E."],
+
+["Bảo hiểm","5 khái niệm hay bị hiểu nhầm",[
+ ["Phí bảo hiểm","Số tiền đóng định kỳ, không phải số tiền được nhận."],
+ ["Số tiền bảo hiểm","Mức chi trả tối đa khi có sự kiện được bảo hiểm."],
+ ["Loại trừ","Danh mục trường hợp không được chi trả — phần cần đọc kỹ nhất."],
+ ["Bancassurance","Bảo hiểm bán qua kênh ngân hàng; nguồn thu phí lớn của các nhà băng."],
+ ["Liên kết đầu tư","Vừa bảo vệ vừa đầu tư; phần đầu tư không được cam kết lợi nhuận."]],
+ "Bảo hiểm nhân thọ là công cụ bảo vệ trước rủi ro, không nên xem là kênh sinh lời."],
+
+["Tennis","5 điều để xem trận không lạc",[
+ ["Cách tính điểm","15, 30, 40, game; hoà 40 đều gọi là deuce."],
+ ["Bốn giải lớn","Úc Mở rộng, Roland Garros, Wimbledon, Mỹ Mở rộng."],
+ ["Mặt sân","Đất nện chậm, cỏ nhanh, sân cứng ở giữa."],
+ ["Break","Thắng game trong lượt giao bóng của đối thủ — bước ngoặt mỗi set."],
+ ["Tie-break","Phân định khi tỷ số set là 6-6."]],
+ "Djokovic, Nadal, Federer là bộ ba định hình hai thập kỷ vừa qua của môn này."],
+
+["Cờ vua","5 điều nền tảng",[
+ ["Giá trị quân","Tốt 1, mã và tượng 3, xe 5, hậu 9 — quy ước để tính đổi quân."],
+ ["Ba giai đoạn","Khai cuộc, trung cuộc, tàn cuộc, mỗi giai đoạn một logic khác."],
+ ["Kiểm soát trung tâm","Nguyên tắc số một của khai cuộc."],
+ ["Nhập thành","Nước đi đưa vua vào an toàn và đưa xe ra trận cùng lúc."],
+ ["Elo","Hệ số trình độ; trên 2500 là cấp đại kiện tướng quốc tế."]],
+ "Ván cờ hoà nhiều hơn người ngoài tưởng — ở đỉnh cao, hoà là kết quả phổ biến nhất."],
+
+["Phim kinh điển","5 tác phẩm hay được nhắc trong trò chuyện",[
+ ["Bố già (1972)","Chuẩn mực của phim về quyền lực và gia đình."],
+ ["Công dân Kane (1941)","Cách mạng về kỹ thuật quay và dựng phim."],
+ ["Sự im lặng của bầy cừu (1991)","Một trong ba phim thắng cả năm hạng mục Oscar lớn nhất."],
+ ["Bảy samurai (1954)","Kurosawa, khuôn mẫu cho vô số phim nhóm anh hùng sau này."],
+ ["2001: Chuyến du hành không gian (1968)","Kubrick, tham chiếu bất tận của phim khoa học viễn tưởng."]],
+ "Nhắc một chi tiết cụ thể trong phim luôn tự nhiên hơn là kể lại cả cốt truyện."],
+
+["Nhạc Jazz","5 tên tuổi và đóng góp",[
+ ["Louis Armstrong","Đưa phần solo cá nhân thành trung tâm của jazz."],
+ ["Duke Ellington","Nhà soạn nhạc lớn của jazz dàn nhạc lớn."],
+ ["Charlie Parker","Khai sinh bebop, tốc độ và hoà thanh phức tạp."],
+ ["Miles Davis","Đổi hướng jazz nhiều lần; Kind of Blue là đĩa jazz bán chạy nhất."],
+ ["John Coltrane","Đẩy jazz sang địa hạt tâm linh và tự do."]],
+ "Kind of Blue là đĩa an toàn nhất để mở trong một bữa tiệc nhỏ."],
+
+["Bảo tàng lớn","5 nơi và món trấn giữ",[
+ ["Louvre, Paris","Mona Lisa và tượng Vệ nữ Milo."],
+ ["British Museum, London","Phiến đá Rosetta, chìa khoá giải mã chữ Ai Cập cổ."],
+ ["Met, New York","Bộ sưu tập trải khắp năm nghìn năm lịch sử."],
+ ["Prado, Madrid","Velázquez và Goya, tâm điểm hội hoạ Tây Ban Nha."],
+ ["Uffizi, Florence","Botticelli và tinh hoa Phục hưng Ý."]],
+ "Bảo tàng lớn nên đi có mục tiêu: chọn ba phòng, xem kỹ, còn hơn đi hết mà không nhớ gì."],
+
+["Văn hoá kinh doanh Nhật – Hàn","5 điều tránh sai sót",[
+ ["Danh thiếp","Đưa và nhận bằng hai tay, đọc kỹ rồi mới cất; không nhét túi quần."],
+ ["Thứ bậc","Người cao tuổi hoặc chức vụ cao nhất được chào và mời trước."],
+ ["Nemawashi","Ở Nhật, đồng thuận được xây trước cuộc họp chứ không phải trong họp."],
+ ["Rót rượu","Rót cho người khác, không tự rót cho mình; người ít tuổi rót trước."],
+ ["Im lặng","Khoảng lặng là suy nghĩ, không phải bất đồng — đừng vội lấp."]],
+ "Một lời cảm ơn bằng tiếng bản địa đúng ngữ cảnh có sức nặng hơn cả bài giới thiệu dài."],
+
+["Thuyết trình","5 nguyên tắc cho báo cáo trước lãnh đạo",[
+ ["Kết luận trước","Nói câu trả lời ngay, rồi mới đến lập luận và số liệu."],
+ ["Một slide một ý","Tiêu đề slide chính là thông điệp, không phải nhãn chủ đề."],
+ ["Ba con số","Khán giả chỉ nhớ được vài con số; chọn ba con số quan trọng nhất."],
+ ["Chuẩn bị câu hỏi khó","Đoán ba câu chất vấn nặng nhất và có sẵn số liệu."],
+ ["Dừng đúng giờ","Kết thúc sớm năm phút luôn được đánh giá cao hơn quá giờ."]],
+ "Nếu bị cắt lời sau một phút, phần đã nói phải đủ để người nghe ra quyết định."],
+
+["Quản trị thời gian","5 phương pháp đã được kiểm chứng",[
+ ["Ma trận Eisenhower","Chia việc theo khẩn cấp và quan trọng; bẫy lớn nhất là việc khẩn mà không quan trọng."],
+ ["Time blocking","Đặt việc vào lịch như một cuộc họp, không để dạng danh sách trôi nổi."],
+ ["Quy tắc hai phút","Việc dưới hai phút thì làm ngay thay vì ghi lại."],
+ ["Deep work","Dành khối 90 phút không gián đoạn cho việc cần tư duy sâu."],
+ ["Rà soát cuối tuần","Ba mươi phút nhìn lại tuần qua và đặt ưu tiên tuần tới."]],
+ "Việc quan trọng mà không khẩn cấp — như luận văn — chỉ xong nếu được đặt lịch cố định."]
+];
+/* ============ Lưu trữ ============ */
+const DB=(function(){
+  let ok=false;
+  try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); ok=true; }catch(e){ ok=false; }
+  const mem={};
+  return{
+    ok,
+    get(k){ try{ return ok?localStorage.getItem(k):(mem[k]||null); }catch(e){ return mem[k]||null; } },
+    set(k,v){ try{ if(ok) localStorage.setItem(k,v); else mem[k]=v; }catch(e){ mem[k]=v; } },
+    del(k){ try{ if(ok) localStorage.removeItem(k); else delete mem[k]; }catch(e){} },
+    keys(){ try{ if(!ok) return Object.keys(mem);
+      const o=[]; for(let i=0;i<localStorage.length;i++) o.push(localStorage.key(i)); return o;
+    }catch(e){ return Object.keys(mem); } }
+  };
+})();
+const getJSON=(k,d)=>{ try{ const v=DB.get(k); return v?JSON.parse(v):d; }catch(e){ return d; } };
+const setJSON=(k,v)=>DB.set(k,JSON.stringify(v));
+
+/* ============ Hằng số ============ */
+const DOW=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+const QUAD={
+ 1:{code:"Q1",label:"Cấp thiết",act:"Sắp xếp, đừng bị cuốn theo",
+    ex:"Khủng hoảng · Họp khẩn cấp · Thời hạn gấp rút · Sự việc đột xuất"},
+ 2:{code:"Q2",label:"Hiệu quả",act:"Bảo vệ, đừng có lơ là",
+    ex:"Công việc chủ động · Mục tiêu quan trọng · Hoạch định và phòng ngừa · Xây dựng quan hệ · Học tập và tái tạo"},
+ 3:{code:"Q3",label:"Phân tâm",act:"Hạn chế, đừng cố sức làm",
+    ex:"Việc gián đoạn vô ích · Báo cáo không cần thiết · Cuộc họp không liên quan · Vấn đề nhỏ của người khác"},
+ 4:{code:"Q4",label:"Lãng phí",act:"Loại bỏ, đừng thành thói quen",
+    ex:"Công việc vô bổ · Việc đối phó, tránh né · Lướt internet quá mức · Buôn chuyện"}
+};
+const RENEW=[
+ {id:"body",  name:"Thân", en:"Body — Rèn thân",  ex:"Thể dục, dinh dưỡng, nghỉ ngơi, quản lý căng thẳng"},
+ {id:"heart", name:"Tâm", en:"Heart — Khai tâm", ex:"Liên tục tạo “khoản gửi” vào các mối quan hệ quan trọng"},
+ {id:"mind",  name:"Trí", en:"Mind — Mở trí",   ex:"Đọc, viết, học tập, sáng tạo"},
+ {id:"spirit",name:"Thần",en:"Spirit — Định thần",ex:"Phụng sự, cống hiến, xác định giá trị sống, tiếp xúc thiên nhiên, thiền định"}
+];
+const DEFAULT_ROLES=[
+ "Bản thân",
+ "Người chồng",
+ "Người cha",
+ "Người con",
+ "Người Trưởng phòng",
+ "Cấp dưới của lãnh đạo",
+ "Người học / nghiên cứu"
+];
+let cur=new Date(), pickQ=1, pickC="in";
+/* tuần ISO: thứ hai đầu tuần */
+function weekStart(d){ const x=new Date(d); const g=(x.getDay()+6)%7; x.setDate(x.getDate()-g); x.setHours(0,0,0,0); return x; }
+function weekKey(d){ const m=weekStart(d); return "week:"+iso(m); }
+let curWeek=null;
+function loadWeek(){
+  const k=weekKey(curWeek||cur);
+  let w=getJSON(k,null);
+  if(!w||!w.roles) w={roles:DEFAULT_ROLES.map(r=>({name:r,rock:"",done:false}))};
+  return w;
+}
+function saveWeek(w){ setJSON(weekKey(curWeek||cur),w); flashSaved(); }
+const BLANK=()=>({tasks:[],vocab:{},note:"",topicDone:false,words:[],topic:null,circle:[],renew:{}});
+let state=BLANK();
+const $=id=>document.getElementById(id);
+const iso=d=>{ const t=new Date(d.getTime()-d.getTimezoneOffset()*6e4); return t.toISOString().slice(0,10); };
+const key=d=>"plan:"+iso(d);
+
+/* ============ Nội dung không lặp ============ */
+function drawUnseen(pool,seenKey,n){
+  let seen=getJSON(seenKey,[]);
+  let left=pool.filter(x=>seen.indexOf(x)<0);
+  if(left.length<n){ seen=[]; left=pool.slice(); }
+  const out=[];
+  for(let i=0;i<n&&left.length;i++){
+    const j=Math.floor(Math.random()*left.length);
+    out.push(left[j]); seen.push(left[j]); left.splice(j,1);
+  }
+  setJSON(seenKey,seen);
+  return out;
+}
+const ALLW=VOCAB.map(v=>v[0]), ALLT=TOPICS.map(t=>t[0]);
+const seenCount=(k,total)=>Math.min(getJSON(k,[]).length,total);
+function ensureContent(){
+  let ch=false;
+  if(!state.words||state.words.length!==3){ state.words=drawUnseen(ALLW,"seen:v",3); ch=true; }
+  if(!state.topic){ state.topic=drawUnseen(ALLT,"seen:t",1)[0]; ch=true; }
+  return ch;
+}
+const wordsOfDay=()=>state.words.map(w=>VOCAB.find(v=>v[0]===w)).filter(Boolean);
+const topicOfDay=()=>TOPICS.find(t=>t[0]===state.topic)||TOPICS[0];
+
+/* ============ Đọc / ghi ============ */
+let saveTimer=null;
+function flashSaved(){ const s=$("saving"); s.classList.add("on"); clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>s.classList.remove("on"),1100); }
+function save(){ setJSON(key(cur),state); flashSaved(); updateStamp(); refreshStreak(); }
+function load(){
+  state=BLANK();
+  const d=getJSON(key(cur),null);
+  if(d) state=Object.assign(state,d);
+  if(!state.circle) state.circle=[];
+  if(!state.renew) state.renew={};
+  const isNew=ensureContent();
+  render();
+  if(isNew) setJSON(key(cur),state);
+}
+function refreshStreak(){
+  const days=new Set(DB.keys().filter(k=>k.indexOf("plan:")===0).map(k=>k.slice(5)));
+  let n=0,d=new Date();
+  if(!days.has(iso(d))) d.setDate(d.getDate()-1);
+  while(days.has(iso(d))){ n++; d.setDate(d.getDate()-1); }
+  $("streak").textContent=n;
+}
+
+/* ============ Hiển thị ============ */
+function render(){
+  $("dow").textContent=DOW[cur.getDay()];
+  $("date").textContent=cur.getDate()+" tháng "+(cur.getMonth()+1)+", "+cur.getFullYear();
+  curWeek=weekStart(cur);
+  renderTasks(); renderWeek(); renderCircle(); renderRenew(); renderVocab(); renderTopic();
+  $("note").value=state.note||"";
+  updateStamp();
+}
+
+function renderTasks(){
+  const g=$("grid"); g.innerHTML="";
+  [1,2,3,4].forEach(q=>{
+    const Q=QUAD[q];
+    const box=document.createElement("div");
+    box.className="quad"+(q<3?" prio":""); box.dataset.q=q;
+    const h=document.createElement("div"); h.className="qhead";
+    const top=document.createElement("div"); top.className="qtop";
+    const c=document.createElement("div"); c.className="qcode"; c.textContent=Q.code;
+    const l=document.createElement("div"); l.className="qlabel"; l.textContent=Q.label;
+    top.append(c,l);
+    const ds=document.createElement("div"); ds.className="qdesc"; ds.textContent=Q.act;
+    const ex=document.createElement("div"); ex.className="qex"; ex.textContent=Q.ex;
+    h.append(top,ds,ex); box.appendChild(h);
+    const items=state.tasks.map((t,i)=>({t,i})).filter(o=>(o.t.q||1)===q);
+    if(!items.length){
+      const e=document.createElement("div"); e.className="qempty"; e.textContent="Chưa có việc.";
+      box.appendChild(e);
+    }
+    const ul=document.createElement("ul"); ul.className="tasks";
+    items.forEach(({t,i})=>{
+      const li=document.createElement("li"); if(t.done) li.className="done";
+      const b=document.createElement("button"); b.className="check"; b.dataset.on=t.done?"1":"0";
+      b.setAttribute("aria-label","Đánh dấu hoàn thành");
+      b.onclick=()=>{ state.tasks[i].done=!state.tasks[i].done; renderTasks(); save(); };
+      const s=document.createElement("div"); s.className="tt";
+      if(t.role){ const tag=document.createElement("span"); tag.className="roletag"; tag.textContent=t.role; s.appendChild(tag); }
+      s.appendChild(document.createTextNode(t.text));
+      const x=document.createElement("button"); x.className="del"; x.textContent="×";
+      x.setAttribute("aria-label","Xoá việc");
+      x.onclick=()=>{ state.tasks.splice(i,1); renderTasks(); save(); };
+      li.append(b,s,x); ul.appendChild(li);
+    });
+    box.appendChild(ul); g.appendChild(box);
+  });
+  const done=state.tasks.filter(t=>t.done).length;
+  $("taskMeta").textContent=done+"/"+state.tasks.length+" hoàn thành";
+  renderFocus();
+  if($("roles").children.length) renderWeek();
+}
+
+function renderFocus(){
+  const open=q=>state.tasks.filter(t=>(t.q||1)===q&&!t.done);
+  const q1=open(1), q2=open(2), q34=open(3).length+open(4).length;
+  const msg=$("focusMsg"), sub=$("focusSub");
+  if(q1.length){
+    msg.textContent="Q1 · "+q1[0].text;
+    sub.textContent="Sắp xếp, đừng bị cuốn theo. Còn "+q1.length+" việc Cấp thiết và "+q2.length+" việc Hiệu quả (Q2).";
+  }else if(q2.length){
+    msg.textContent="Q2 · "+q2[0].text;
+    sub.textContent="Bảo vệ, đừng có lơ là. Đây là nơi cho lợi ích cao nhất từ thời gian bỏ ra — còn "+q2.length+" việc.";
+  }else{
+    const rocks=unscheduledRocks();
+    if(rocks.length){
+      msg.textContent="Hòn đá lớn chưa đặt lịch · "+rocks[0].name;
+      sub.textContent="“"+rocks[0].rock+"” — còn "+rocks.length+" hòn đá lớn của tuần chưa vào ngày nào. Đưa vào Q2 ngay.";
+    }else if(state.tasks.length){
+      msg.textContent="Q1 và Q2 đã sạch.";
+      sub.textContent=q34?"Còn "+q34+" việc ở Q3 và Q4 — hạn chế hoặc loại bỏ nếu được.":"Trọn vẹn phần quan trọng của ngày.";
+    }else{
+      msg.textContent="Chưa có việc nào cho ngày này.";
+      sub.textContent="Bắt đầu từ Kế hoạch tuần: chọn hòn đá lớn rồi đưa vào Q2.";
+    }
+  }
+}
+
+function renderWeek(){
+  if(!curWeek) curWeek=weekStart(cur);
+  const w=loadWeek(), box=$("roles");
+  const a=weekStart(curWeek), b=new Date(a); b.setDate(b.getDate()+6);
+  $("weekRange").textContent="Tuần "+a.getDate()+"/"+(a.getMonth()+1)+" – "+b.getDate()+"/"+(b.getMonth()+1)+"/"+b.getFullYear();
+  box.innerHTML="";
+  w.roles.forEach((r,i)=>{
+    const row=document.createElement("div");
+    row.className="role"+(r.rock?" filled":"");
+    const rl=document.createElement("div"); rl.className="rl";
+    const ix=document.createElement("span"); ix.className="idx"; ix.textContent=(i+1);
+    const nin=document.createElement("input"); nin.type="text"; nin.value=r.name; nin.placeholder="Vai trò";
+    nin.oninput=()=>{ w.roles[i].name=nin.value; saveWeek(w); };
+    rl.append(ix,nin);
+    const rk=document.createElement("div"); rk.className="rk";
+    const rin=document.createElement("input"); rin.type="text"; rin.value=r.rock||"";
+    rin.placeholder="Hòn đá lớn của tuần cho vai trò này…";
+    rin.oninput=()=>{ w.roles[i].rock=rin.value; saveWeek(w); };
+    rin.onblur=()=>renderWeek();
+    rk.appendChild(rin);
+    const act=document.createElement("div"); act.className="ract";
+    const scheduled=state.tasks.some(t=>t.rock&&t.rock===r.rock&&r.rock);
+    const push=document.createElement("button"); push.className="mini"+(scheduled?" on":"");
+    push.textContent=scheduled?"Đã đặt vào Q2":"→ Q2 hôm nay";
+    push.onclick=()=>{
+      if(!r.rock){ rin.focus(); return; }
+      if(scheduled) return;
+      state.tasks.push({text:r.rock,done:false,q:2,role:r.name,rock:r.rock});
+      renderTasks(); renderWeek(); save();
+    };
+    const dn=document.createElement("button"); dn.className="mini"+(r.done?" on":"");
+    dn.textContent=r.done?"Xong ✓":"Xong tuần";
+    dn.onclick=()=>{ w.roles[i].done=!w.roles[i].done; saveWeek(w); renderWeek(); };
+    act.append(push,dn);
+    row.append(rl,rk,act); box.appendChild(row);
+  });
+  const set=w.roles.filter(r=>r.rock).length, done=w.roles.filter(r=>r.rock&&r.done).length;
+  $("weekMeta").textContent=done+"/"+set+" hòn đá lớn đã xong";
+}
+
+function unscheduledRocks(){
+  const w=loadWeek();
+  return w.roles.filter(r=>r.rock&&!r.done&&!state.tasks.some(t=>t.rock===r.rock));
+}
+
+function renderCircle(){
+  const inL=$("inList"), outL=$("outList");
+  inL.innerHTML=""; outL.innerHTML="";
+  let nin=0,nout=0;
+  state.circle.forEach((c,i)=>{
+    const inside=c.side!=="out";
+    const li=document.createElement("li");
+    const btn=document.createElement("button"); btn.className="move";
+    btn.textContent=inside?"→":"←";
+    btn.title=inside?"Chuyển ra Vòng tròn Quan tâm":"Chuyển vào Vòng tròn Ảnh hưởng";
+    btn.onclick=()=>{ state.circle[i].side=inside?"out":"in"; renderCircle(); save(); };
+    const s=document.createElement("div"); s.style.flex="1"; s.textContent=c.text;
+    const x=document.createElement("button"); x.className="del"; x.textContent="×";
+    x.onclick=()=>{ state.circle.splice(i,1); renderCircle(); save(); };
+    if(inside){
+      const toQ=document.createElement("button"); toQ.className="mini"; toQ.textContent="→ Q2";
+      toQ.title="Biến thành việc Hiệu quả hôm nay";
+      toQ.onclick=()=>{ state.tasks.push({text:c.text,done:false,q:2}); renderTasks(); save(); };
+      li.append(s,toQ,btn,x); inL.appendChild(li); nin++;
+    }
+    else{ li.append(btn,s,x); outL.appendChild(li); nout++; }
+  });
+  if(!nin){ const e=document.createElement("li"); e.style.color="#5A716E"; e.style.fontSize="13px";
+    e.textContent="Chưa có mục nào."; inL.appendChild(e); }
+  if(!nout){ const e=document.createElement("li"); e.style.color="#5A716E"; e.style.fontSize="13px";
+    e.textContent="Chưa có mục nào."; outL.appendChild(e); }
+  $("inCount").textContent=nin; $("outCount").textContent=nout;
+  const tot=nin+nout, pct=tot?Math.round(nin*100/tot):0;
+  $("cBar").style.width=pct+"%";
+  $("circleMeta").textContent=tot?pct+"% nằm trong tầm ảnh hưởng":"chưa có mục nào";
+}
+
+function renderRenew(){
+  const box=$("renew"); box.innerHTML=""; let n=0;
+  RENEW.forEach(r=>{
+    const on=!!state.renew[r.id]; if(on) n++;
+    const el=document.createElement("button"); el.className="rcard"; el.dataset.on=on?"1":"0";
+    const a=document.createElement("div"); a.className="rname"; a.textContent=r.name;
+    const b=document.createElement("div"); b.className="ren"; b.textContent=r.en;
+    const c=document.createElement("div"); c.className="rex"; c.textContent=r.ex;
+    const d=document.createElement("div"); d.className="rmark"; d.textContent=on?"Đã làm mới ✓":"Đánh dấu";
+    el.append(a,b,c,d);
+    el.onclick=()=>{ if(on) delete state.renew[r.id]; else state.renew[r.id]=1; renderRenew(); save(); };
+    box.appendChild(el);
+  });
+  $("renewMeta").textContent=n+"/4 phương diện";
+}
+
+function renderVocab(){
+  const box=$("vocab"); box.innerHTML="";
+  const list=wordsOfDay();
+  list.forEach((row,idx)=>{
+    const [w,ipa,vn,ex]=row, on=!!state.vocab[w];
+    const el=document.createElement("div"); el.className="word"; el.dataset.on=on?"1":"0";
+    const num=document.createElement("div"); num.className="num"; num.textContent="0"+(idx+1);
+    const a=document.createElement("div"); a.className="w"; a.textContent=w;
+    const b=document.createElement("div"); b.className="ipa"; b.textContent=ipa;
+    const c=document.createElement("div"); c.className="vn"; c.textContent=vn;
+    const d=document.createElement("div"); d.className="ex"; d.textContent=ex;
+    const btn=document.createElement("button"); btn.className="learn";
+    btn.textContent=on?"Đã thuộc":"Đánh dấu đã thuộc";
+    btn.onclick=()=>{ if(on) delete state.vocab[w]; else state.vocab[w]=1; renderVocab(); save(); };
+    el.append(num,a,b,c,d,btn); box.appendChild(el);
+  });
+  const c=list.filter(v=>state.vocab[v[0]]).length;
+  $("vocabMeta").textContent=c+"/3 đã thuộc · đã học "+seenCount("seen:v",ALLW.length)+"/"+ALLW.length;
+}
+
+function renderTopic(){
+  const [name,sub,items,tip]=topicOfDay();
+  const box=$("know"); box.innerHTML="";
+  const head=document.createElement("div"); head.className="know-head";
+  const k=document.createElement("div"); k.className="k"; k.textContent=name;
+  const c=document.createElement("div"); c.className="c"; c.textContent=sub;
+  head.append(k,c); box.appendChild(head);
+  const ol=document.createElement("ol"); ol.className="top5";
+  items.forEach((it,i)=>{
+    const li=document.createElement("li");
+    const r=document.createElement("div"); r.className="rank"; r.textContent=i+1;
+    const wrap=document.createElement("div");
+    const n=document.createElement("span"); n.className="k-name"; n.textContent=it[0];
+    const nt=document.createElement("span"); nt.className="k-note"; nt.textContent=" — "+it[1];
+    wrap.append(n,nt); li.append(r,wrap); ol.appendChild(li);
+  });
+  box.appendChild(ol);
+  const foot=document.createElement("div"); foot.className="know-foot";
+  const talk=document.createElement("div"); talk.className="talk";
+  const lb=document.createElement("b"); lb.textContent="Câu bỏ túi";
+  talk.appendChild(lb); talk.appendChild(document.createTextNode(tip));
+  const btn=document.createElement("button"); btn.className="pill";
+  btn.textContent=state.topicDone?"Đã đọc ✓":"Đánh dấu đã đọc";
+  btn.onclick=()=>{ state.topicDone=!state.topicDone; renderTopic(); save(); };
+  foot.append(talk,btn); box.appendChild(foot);
+  $("topicMeta").textContent="đã xem "+seenCount("seen:t",ALLT.length)+"/"+ALLT.length+" chủ đề";
+}
+
+function updateStamp(){
+  const prio=state.tasks.filter(t=>(t.q||1)<3);
+  const tasksOK=prio.length>0&&prio.every(t=>t.done);
+  const vocabOK=wordsOfDay().every(v=>state.vocab[v[0]]);
+  const renewOK=Object.keys(state.renew||{}).length>=4;
+  $("stamp").classList.toggle("on",tasksOK&&vocabOK&&state.topicDone&&renewOK);
+}
+
+/* ============ Sao lưu ============ */
+function exportData(auto){
+  const out={};
+  DB.keys().filter(k=>k.indexOf("plan:")===0||k.indexOf("seen:")===0||k.indexOf("week:")===0).forEach(k=>out[k]=DB.get(k));
+  const blob=new Blob([JSON.stringify({app:"so-tay-ngay",version:3,data:out},null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="so-tay-ngay-"+iso(new Date())+".json";
+  a.click(); URL.revokeObjectURL(a.href);
+  DB.set("meta:lastExport", iso(new Date()));
+  renderBackupStatus();
+}
+function daysSince(d){ if(!d) return 999;
+  return Math.round((new Date(iso(new Date()))-new Date(d))/864e5); }
+function renderBackupStatus(){
+  const last=DB.get("meta:lastExport"), n=daysSince(last), el=$("bkStatus");
+  if(!el) return;
+  if(!last){ el.textContent="Mọi thay đổi được lưu tự động trên máy này. Bạn chưa từng xuất file sao lưu."; return; }
+  el.textContent="Lần sao lưu gần nhất: "+last+(n>=7?" — đã "+n+" ngày, nên xuất lại một bản.":"");
+}
+function backupReminder(){
+  const last=DB.get("meta:lastExport");
+  if(daysSince(last)<7) return;
+  const bar=document.createElement("div");
+  bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:40;background:#16302D;border-top:2px solid #D2AB2E;"+
+    "padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#F2EDE3";
+  const tx=document.createElement("span"); tx.style.flex="1";
+  tx.textContent=last?"Đã "+daysSince(last)+" ngày chưa sao lưu dữ liệu.":"Bạn chưa có bản sao lưu nào.";
+  const go=document.createElement("button"); go.className="pill"; go.textContent="Xuất file ngay";
+  go.onclick=()=>{ exportData(true); bar.remove(); };
+  const no=document.createElement("button"); no.className="pill"; no.textContent="Để sau";
+  no.onclick=()=>{ DB.set("meta:snooze", iso(new Date())); bar.remove(); };
+  if(DB.get("meta:snooze")===iso(new Date())) return;
+  bar.append(tx,go,no); document.body.appendChild(bar);
+}
+function importData(file){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    try{
+      const o=JSON.parse(fr.result); if(!o.data) throw 0;
+      let n=0; Object.keys(o.data).forEach(k=>{ DB.set(k,o.data[k]); n++; });
+      load(); refreshStreak(); alert("Đã phục hồi "+n+" mục dữ liệu.");
+    }catch(e){ alert("File không đúng định dạng sao lưu của Sổ tay ngày."); }
+  };
+  fr.readAsText(file);
+}
+
+/* ============ Tương tác ============ */
+function addTask(){
+  const i=$("taskInput"), v=i.value.trim(); if(!v) return;
+  state.tasks.push({text:v,done:false,q:pickQ}); i.value=""; renderTasks(); save();
+}
+function addCircle(){
+  const i=$("cInput"), v=i.value.trim(); if(!v) return;
+  state.circle.push({text:v,side:pickC}); i.value=""; renderCircle(); save();
+}
+$("addBtn").onclick=addTask;
+$("taskInput").addEventListener("keydown",e=>{ if(e.key==="Enter") addTask(); });
+$("cAdd").onclick=addCircle;
+$("cInput").addEventListener("keydown",e=>{ if(e.key==="Enter") addCircle(); });
+function bindPicks(sel,attr,setter){
+  const els=document.querySelectorAll(sel);
+  Array.prototype.forEach.call(els,el=>{
+    el.onclick=()=>{
+      setter(el.dataset[attr]);
+      Array.prototype.forEach.call(els,x=>x.setAttribute("aria-pressed",x===el?"true":"false"));
+    };
+  });
+}
+bindPicks("#qpick .qchip","q",v=>{ pickQ=+v; });
+bindPicks("#cpick .qchip","c",v=>{ pickC=v; });
+$("wPrev").onclick=()=>{ curWeek=weekStart(curWeek||cur); curWeek.setDate(curWeek.getDate()-7); renderWeek(); };
+$("wNext").onclick=()=>{ curWeek=weekStart(curWeek||cur); curWeek.setDate(curWeek.getDate()+7); renderWeek(); };
+$("wReset").onclick=()=>{
+  if(confirm("Đặt lại danh sách vai trò của tuần này về mặc định? Hòn đá lớn đã ghi sẽ mất.")){
+    saveWeek({roles:DEFAULT_ROLES.map(r=>({name:r,rock:"",done:false}))}); renderWeek();
+  }
+};
+$("prev").onclick=()=>{ cur.setDate(cur.getDate()-1); load(); };
+$("next").onclick=()=>{ cur.setDate(cur.getDate()+1); load(); };
+$("todayBtn").onclick=()=>{ cur=new Date(); load(); };
+$("shuffleV").onclick=()=>{ state.words=drawUnseen(ALLW,"seen:v",3); renderVocab(); save(); };
+$("shuffleT").onclick=()=>{ state.topic=drawUnseen(ALLT,"seen:t",1)[0]; state.topicDone=false; renderTopic(); save(); };
+let noteTimer=null;
+$("note").addEventListener("input",e=>{ state.note=e.target.value; clearTimeout(noteTimer); noteTimer=setTimeout(save,700); });
+$("exportBtn").onclick=()=>exportData(false);
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",e=>{ if(e.target.files[0]) importData(e.target.files[0]); e.target.value=""; });
+$("resetBtn").onclick=()=>{
+  if(confirm("Xoá lịch sử đã xem để từ vựng và chủ đề bắt đầu lại từ đầu? Việc và ghi chú vẫn giữ nguyên.")){
+    DB.del("seen:v"); DB.del("seen:t"); renderVocab(); renderTopic();
+  }
+};
+if(!DB.ok) $("dbWarn").textContent="Trình duyệt đang chặn lưu trữ";
+window.addEventListener("error",function(ev){
+  const b=document.createElement("div");
+  b.style.cssText="position:fixed;left:0;right:0;bottom:0;background:#D9553A;color:#fff;padding:10px 14px;font:12px/1.4 monospace;z-index:99";
+  b.textContent="Lỗi: "+(ev.message||"")+" · dòng "+(ev.lineno||"?");
+  document.body.appendChild(b);
+});
+load(); refreshStreak(); renderBackupStatus(); setTimeout(backupReminder,1500);
+</script>
+</body>
+</html>
