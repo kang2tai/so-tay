@@ -229,6 +229,20 @@ ol.top5 li:last-child{border-bottom:none}
 .talk b{color:var(--brass);font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;
   text-transform:uppercase;display:block;margin-bottom:3px}
 
+/* log */
+ul.loglist{list-style:none;margin:0;padding:0}
+ul.loglist li{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--hair);
+  border-top:none;background:var(--bg2);font-size:14px}
+ul.loglist li:first-child{border-top:1px solid var(--hair);border-radius:4px 4px 0 0}
+ul.loglist li:last-child{border-radius:0 0 4px 4px}
+ul.loglist li.done .lgt{text-decoration:line-through;color:var(--dim2)}
+.lgt{flex:1;word-break:break-word}
+.lgdate{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--dim2);letter-spacing:.06em;white-space:nowrap}
+.lgtype{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.08em;border-radius:999px;
+  padding:1px 8px;margin-right:7px;white-space:nowrap;border:1px solid currentColor}
+.lgtype.loi{color:var(--q1)}.lgtype.them{color:var(--q2)}.lgtype.sua{color:var(--q3)}
+.logempty{padding:18px 13px;border:1px dashed var(--hair);border-radius:4px;color:#5A716E;font-size:13px}
+
 /* note & backup */
 textarea{width:100%;min-height:92px;font:inherit;padding:14px;border:1px solid var(--hair);
   background:var(--bg2);color:var(--cream);border-radius:3px;resize:vertical}
@@ -299,7 +313,7 @@ textarea::placeholder{color:#66807D}
       <b>Quan trọng:</b> mức độ một việc đóng góp vào mục đích sống, vai trò, giá trị và mục tiêu của bạn.</p>
     <div class="compose">
       <div class="row">
-        <input type="text" id="taskInput" placeholder="Việc cần làm hôm nay…" />
+        <input type="text" id="taskInput" placeholder="Việc cần làm tuần này…" />
         <button class="addbtn" id="addBtn">Thêm</button>
       </div>
       <div class="qpick" id="qpick">
@@ -369,6 +383,29 @@ textarea::placeholder{color:#66807D}
   <section>
     <div class="eyebrow"><h2>Ghi chú cuối ngày</h2><div class="rule"></div></div>
     <textarea id="note" placeholder="Hôm nay xong được gì, còn vướng gì…"></textarea>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Nhật ký cải tiến</h2><div class="rule"></div><div class="meta" id="logMeta"></div></div>
+    <p class="lede">Ghi lại lỗi gặp phải hoặc điều muốn thêm. Danh sách này giữ chung cho mọi ngày —
+      khi cần nâng cấp, bấm “Chép toàn bộ” rồi dán vào cuộc trò chuyện với Claude.</p>
+    <div class="compose">
+      <div class="row">
+        <input type="text" id="logInput" placeholder="Lỗi gặp phải hoặc điều muốn thêm…" />
+        <button class="addbtn" id="logAdd">Ghi</button>
+      </div>
+      <div class="qpick" id="logpick">
+        <button class="qchip" data-t="loi" aria-pressed="true" style="color:var(--q1)"><i class="dot"></i><span class="tx">Lỗi</span></button>
+        <button class="qchip" data-t="them" aria-pressed="false" style="color:var(--q2)"><i class="dot"></i><span class="tx">Muốn thêm</span></button>
+        <button class="qchip" data-t="sua" aria-pressed="false" style="color:var(--q3)"><i class="dot"></i><span class="tx">Chỉnh sửa</span></button>
+      </div>
+    </div>
+    <ul class="loglist" id="logList"></ul>
+    <div class="backup" style="margin-top:12px">
+      <button class="pill" id="logCopy">Chép toàn bộ</button>
+      <button class="pill" id="logClear">Xoá mục đã xong</button>
+      <span class="hint" id="logHint"></span>
+    </div>
   </section>
 
   <section>
@@ -944,23 +981,42 @@ const DEFAULT_ROLES=[
  "Cấp dưới của lãnh đạo",
  "Người học / nghiên cứu"
 ];
-let cur=new Date(), pickQ=1, pickC="in";
+let cur=new Date(), pickQ=1, pickC="in", pickL="loi";
+const LTYPE={loi:"Lỗi",them:"Muốn thêm",sua:"Chỉnh sửa"};
 /* tuần ISO: thứ hai đầu tuần */
 function weekStart(d){ const x=new Date(d); const g=(x.getDay()+6)%7; x.setDate(x.getDate()-g); x.setHours(0,0,0,0); return x; }
 function weekKey(d){ const m=weekStart(d); return "week:"+iso(m); }
-let curWeek=null;
-function loadWeek(){
-  const k=weekKey(curWeek||cur);
-  let w=getJSON(k,null);
-  if(!w||!w.roles) w={roles:DEFAULT_ROLES.map(r=>({name:r,rock:"",done:false}))};
-  return w;
+let curWeek=null, week=null, weekKeyCur=null;
+function openWeek(d){
+  curWeek=weekStart(d||cur);
+  weekKeyCur=weekKey(curWeek);
+  week=getJSON(weekKeyCur,null)||{};
+  if(!week.roles) week.roles=DEFAULT_ROLES.map(r=>({name:r,rock:"",done:false}));
+  if(!week.tasks) week.tasks=[];
+  if(weekKeyCur===weekKey(new Date())) carryOver();
 }
-function saveWeek(w){ setJSON(weekKey(curWeek||cur),w); flashSaved(); }
-const BLANK=()=>({tasks:[],vocab:{},note:"",topicDone:false,words:[],topic:null,circle:[],renew:{}});
-let state=BLANK();
-const $=id=>document.getElementById(id);
-const iso=d=>{ const t=new Date(d.getTime()-d.getTimezoneOffset()*6e4); return t.toISOString().slice(0,10); };
-const key=d=>"plan:"+iso(d);
+function saveWeek(){ setJSON(weekKeyCur,week); flashSaved(); updateStamp(); refreshStreak(); }
+/* việc chưa xong ở tuần trước (và ở bản cũ lưu theo ngày) được chuyển sang tuần hiện tại */
+function carryOver(){
+  let moved=0;
+  DB.keys().filter(k=>k.indexOf("week:")===0&&k<weekKeyCur).forEach(k=>{
+    const w=getJSON(k,null); if(!w||!w.tasks||!w.tasks.length) return;
+    const left=w.tasks.filter(x=>!x.done);
+    if(!left.length) return;
+    w.tasks=w.tasks.filter(x=>x.done); setJSON(k,w);
+    left.forEach(x=>{ x.carried=true; });
+    week.tasks=left.concat(week.tasks); moved+=left.length;
+  });
+  DB.keys().filter(k=>k.indexOf("plan:")===0).forEach(k=>{
+    const p=getJSON(k,null); if(!p||!p.tasks||!p.tasks.length) return;
+    const left=p.tasks.filter(x=>!x.done);
+    if(!left.length) return;
+    p.tasks=p.tasks.filter(x=>x.done); setJSON(k,p);
+    left.forEach(x=>{ x.carried=true; });
+    week.tasks=left.concat(week.tasks); moved+=left.length;
+  });
+  if(moved) setJSON(weekKeyCur,week);
+}
 
 /* ============ Nội dung không lặp ============ */
 function drawUnseen(pool,seenKey,n){
@@ -1013,7 +1069,7 @@ function refreshStreak(){
 function render(){
   $("dow").textContent=DOW[cur.getDay()];
   $("date").textContent=cur.getDate()+" tháng "+(cur.getMonth()+1)+", "+cur.getFullYear();
-  curWeek=weekStart(cur);
+  openWeek(cur);
   renderTasks(); renderWeek(); renderCircle(); renderRenew(); renderVocab(); renderTopic();
   $("note").value=state.note||"";
   updateStamp();
@@ -1033,7 +1089,7 @@ function renderTasks(){
     const ds=document.createElement("div"); ds.className="qdesc"; ds.textContent=Q.act;
     const ex=document.createElement("div"); ex.className="qex"; ex.textContent=Q.ex;
     h.append(top,ds,ex); box.appendChild(h);
-    const items=state.tasks.map((t,i)=>({t,i})).filter(o=>(o.t.q||1)===q);
+    const items=week.tasks.map((t,i)=>({t,i})).filter(o=>(o.t.q||1)===q);
     if(!items.length){
       const e=document.createElement("div"); e.className="qempty"; e.textContent="Chưa có việc.";
       box.appendChild(e);
@@ -1043,25 +1099,25 @@ function renderTasks(){
       const li=document.createElement("li"); if(t.done) li.className="done";
       const b=document.createElement("button"); b.className="check"; b.dataset.on=t.done?"1":"0";
       b.setAttribute("aria-label","Đánh dấu hoàn thành");
-      b.onclick=()=>{ state.tasks[i].done=!state.tasks[i].done; renderTasks(); save(); };
+      b.onclick=()=>{ week.tasks[i].done=!week.tasks[i].done; renderTasks(); saveWeek(); };
       const s=document.createElement("div"); s.className="tt";
       if(t.role){ const tag=document.createElement("span"); tag.className="roletag"; tag.textContent=t.role; s.appendChild(tag); }
+      if(t.carried&&!t.done){ const c2=document.createElement("span"); c2.className="roletag carried"; c2.textContent="chuyển tiếp"; s.appendChild(c2); }
       s.appendChild(document.createTextNode(t.text));
       const x=document.createElement("button"); x.className="del"; x.textContent="×";
       x.setAttribute("aria-label","Xoá việc");
-      x.onclick=()=>{ state.tasks.splice(i,1); renderTasks(); save(); };
+      x.onclick=()=>{ week.tasks.splice(i,1); renderTasks(); saveWeek(); };
       li.append(b,s,x); ul.appendChild(li);
     });
     box.appendChild(ul); g.appendChild(box);
   });
-  const done=state.tasks.filter(t=>t.done).length;
-  $("taskMeta").textContent=done+"/"+state.tasks.length+" hoàn thành";
+  const done=week.tasks.filter(t=>t.done).length;
+  $("taskMeta").textContent=done+"/"+week.tasks.length+" hoàn thành";
   renderFocus();
-  if($("roles").children.length) renderWeek();
 }
 
 function renderFocus(){
-  const open=q=>state.tasks.filter(t=>(t.q||1)===q&&!t.done);
+  const open=q=>week.tasks.filter(t=>(t.q||1)===q&&!t.done);
   const q1=open(1), q2=open(2), q34=open(3).length+open(4).length;
   const msg=$("focusMsg"), sub=$("focusSub");
   if(q1.length){
@@ -1075,7 +1131,7 @@ function renderFocus(){
     if(rocks.length){
       msg.textContent="Hòn đá lớn chưa đặt lịch · "+rocks[0].name;
       sub.textContent="“"+rocks[0].rock+"” — còn "+rocks.length+" hòn đá lớn của tuần chưa vào ngày nào. Đưa vào Q2 ngay.";
-    }else if(state.tasks.length){
+    }else if(week.tasks.length){
       msg.textContent="Q1 và Q2 đã sạch.";
       sub.textContent=q34?"Còn "+q34+" việc ở Q3 và Q4 — hạn chế hoặc loại bỏ nếu được.":"Trọn vẹn phần quan trọng của ngày.";
     }else{
@@ -1085,9 +1141,41 @@ function renderFocus(){
   }
 }
 
+function renderLog(){
+  const items=getJSON("log:list",[]), box=$("logList");
+  box.innerHTML="";
+  if(!items.length){
+    const e=document.createElement("div"); e.className="logempty";
+    e.textContent="Chưa có ghi chú nào. Gặp lỗi hay nghĩ ra ý gì, ghi ngay vào đây.";
+    box.appendChild(e);
+  }
+  items.forEach((it,i)=>{
+    const li=document.createElement("li"); if(it.done) li.className="done";
+    const b=document.createElement("button"); b.className="check"; b.dataset.on=it.done?"1":"0";
+    b.style.setProperty("--qc","var(--brass)");
+    b.setAttribute("aria-label","Đánh dấu đã xử lý");
+    b.onclick=()=>{ items[i].done=!items[i].done; setJSON("log:list",items); renderLog(); flashSaved(); };
+    const tx=document.createElement("div"); tx.className="lgt";
+    const tag=document.createElement("span"); tag.className="lgtype "+(it.type||"loi");
+    tag.textContent=LTYPE[it.type]||"Lỗi";
+    tx.append(tag,document.createTextNode(it.text));
+    const dt=document.createElement("div"); dt.className="lgdate"; dt.textContent=it.date||"";
+    const x=document.createElement("button"); x.className="del"; x.textContent="×";
+    x.onclick=()=>{ items.splice(i,1); setJSON("log:list",items); renderLog(); flashSaved(); };
+    li.append(b,tx,dt,x); box.appendChild(li);
+  });
+  const open=items.filter(i=>!i.done).length;
+  $("logMeta").textContent=open+" mục chưa xử lý / "+items.length;
+}
+function logText(){
+  const items=getJSON("log:list",[]).filter(i=>!i.done);
+  if(!items.length) return "";
+  return "Góp ý cho Sổ tay ngày ("+iso(new Date())+"):\n"+
+    items.map((i,n)=>(n+1)+". ["+(LTYPE[i.type]||"Lỗi")+"] "+i.text+" (ghi "+(i.date||"")+")").join("\n");
+}
+
 function renderWeek(){
-  if(!curWeek) curWeek=weekStart(cur);
-  const w=loadWeek(), box=$("roles");
+  const w=week, box=$("roles");
   const a=weekStart(curWeek), b=new Date(a); b.setDate(b.getDate()+6);
   $("weekRange").textContent="Tuần "+a.getDate()+"/"+(a.getMonth()+1)+" – "+b.getDate()+"/"+(b.getMonth()+1)+"/"+b.getFullYear();
   box.innerHTML="";
@@ -1097,27 +1185,27 @@ function renderWeek(){
     const rl=document.createElement("div"); rl.className="rl";
     const ix=document.createElement("span"); ix.className="idx"; ix.textContent=(i+1);
     const nin=document.createElement("input"); nin.type="text"; nin.value=r.name; nin.placeholder="Vai trò";
-    nin.oninput=()=>{ w.roles[i].name=nin.value; saveWeek(w); };
+    nin.oninput=()=>{ w.roles[i].name=nin.value; saveWeek(); };
     rl.append(ix,nin);
     const rk=document.createElement("div"); rk.className="rk";
     const rin=document.createElement("input"); rin.type="text"; rin.value=r.rock||"";
     rin.placeholder="Hòn đá lớn của tuần cho vai trò này…";
-    rin.oninput=()=>{ w.roles[i].rock=rin.value; saveWeek(w); };
+    rin.oninput=()=>{ w.roles[i].rock=rin.value; saveWeek(); };
     rin.onblur=()=>renderWeek();
     rk.appendChild(rin);
     const act=document.createElement("div"); act.className="ract";
-    const scheduled=state.tasks.some(t=>t.rock&&t.rock===r.rock&&r.rock);
+    const scheduled=week.tasks.some(t=>t.rock&&t.rock===r.rock&&r.rock);
     const push=document.createElement("button"); push.className="mini"+(scheduled?" on":"");
     push.textContent=scheduled?"Đã đặt vào Q2":"→ Q2 hôm nay";
     push.onclick=()=>{
       if(!r.rock){ rin.focus(); return; }
       if(scheduled) return;
-      state.tasks.push({text:r.rock,done:false,q:2,role:r.name,rock:r.rock});
-      renderTasks(); renderWeek(); save();
+      week.tasks.push({text:r.rock,done:false,q:2,role:r.name,rock:r.rock});
+      renderTasks(); renderWeek(); saveWeek();
     };
     const dn=document.createElement("button"); dn.className="mini"+(r.done?" on":"");
     dn.textContent=r.done?"Xong ✓":"Xong tuần";
-    dn.onclick=()=>{ w.roles[i].done=!w.roles[i].done; saveWeek(w); renderWeek(); };
+    dn.onclick=()=>{ w.roles[i].done=!w.roles[i].done; saveWeek(); renderWeek(); };
     act.append(push,dn);
     row.append(rl,rk,act); box.appendChild(row);
   });
@@ -1126,8 +1214,8 @@ function renderWeek(){
 }
 
 function unscheduledRocks(){
-  const w=loadWeek();
-  return w.roles.filter(r=>r.rock&&!r.done&&!state.tasks.some(t=>t.rock===r.rock));
+  const w=week;
+  return w.roles.filter(r=>r.rock&&!r.done&&!week.tasks.some(t=>t.rock===r.rock));
 }
 
 function renderCircle(){
@@ -1147,7 +1235,7 @@ function renderCircle(){
     if(inside){
       const toQ=document.createElement("button"); toQ.className="mini"; toQ.textContent="→ Q2";
       toQ.title="Biến thành việc Hiệu quả hôm nay";
-      toQ.onclick=()=>{ state.tasks.push({text:c.text,done:false,q:2}); renderTasks(); save(); };
+      toQ.onclick=()=>{ week.tasks.push({text:c.text,done:false,q:2}); renderTasks(); saveWeek(); };
       li.append(s,toQ,btn,x); inL.appendChild(li); nin++;
     }
     else{ li.append(btn,s,x); outL.appendChild(li); nout++; }
@@ -1227,7 +1315,7 @@ function renderTopic(){
 }
 
 function updateStamp(){
-  const prio=state.tasks.filter(t=>(t.q||1)<3);
+  const prio=week.tasks.filter(t=>(t.q||1)<3);
   const tasksOK=prio.length>0&&prio.every(t=>t.done);
   const vocabOK=wordsOfDay().every(v=>state.vocab[v[0]]);
   const renewOK=Object.keys(state.renew||{}).length>=4;
@@ -1237,7 +1325,7 @@ function updateStamp(){
 /* ============ Sao lưu ============ */
 function exportData(auto){
   const out={};
-  DB.keys().filter(k=>k.indexOf("plan:")===0||k.indexOf("seen:")===0||k.indexOf("week:")===0).forEach(k=>out[k]=DB.get(k));
+  DB.keys().filter(k=>k.indexOf("plan:")===0||k.indexOf("seen:")===0||k.indexOf("week:")===0||k.indexOf("log:")===0).forEach(k=>out[k]=DB.get(k));
   const blob=new Blob([JSON.stringify({app:"so-tay-ngay",version:3,data:out},null,2)],{type:"application/json"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob); a.download="so-tay-ngay-"+iso(new Date())+".json";
@@ -1252,21 +1340,6 @@ function renderBackupStatus(){
   if(!el) return;
   if(!last){ el.textContent="Mọi thay đổi được lưu tự động trên máy này. Bạn chưa từng xuất file sao lưu."; return; }
   el.textContent="Lần sao lưu gần nhất: "+last+(n>=7?" — đã "+n+" ngày, nên xuất lại một bản.":"");
-}
-function backupReminder(){
-  const last=DB.get("meta:lastExport");
-  if(daysSince(last)<7) return;
-  const bar=document.createElement("div");
-  bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:40;background:#16302D;border-top:2px solid #D2AB2E;"+
-    "padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:#F2EDE3";
-  const tx=document.createElement("span"); tx.style.flex="1";
-  tx.textContent=last?"Đã "+daysSince(last)+" ngày chưa sao lưu dữ liệu.":"Bạn chưa có bản sao lưu nào.";
-  const go=document.createElement("button"); go.className="pill"; go.textContent="Xuất file ngay";
-  go.onclick=()=>{ exportData(true); bar.remove(); };
-  const no=document.createElement("button"); no.className="pill"; no.textContent="Để sau";
-  no.onclick=()=>{ DB.set("meta:snooze", iso(new Date())); bar.remove(); };
-  if(DB.get("meta:snooze")===iso(new Date())) return;
-  bar.append(tx,go,no); document.body.appendChild(bar);
 }
 function importData(file){
   const fr=new FileReader();
@@ -1283,7 +1356,7 @@ function importData(file){
 /* ============ Tương tác ============ */
 function addTask(){
   const i=$("taskInput"), v=i.value.trim(); if(!v) return;
-  state.tasks.push({text:v,done:false,q:pickQ}); i.value=""; renderTasks(); save();
+  week.tasks.push({text:v,done:false,q:pickQ}); i.value=""; renderTasks(); saveWeek();
 }
 function addCircle(){
   const i=$("cInput"), v=i.value.trim(); if(!v) return;
@@ -1304,11 +1377,15 @@ function bindPicks(sel,attr,setter){
 }
 bindPicks("#qpick .qchip","q",v=>{ pickQ=+v; });
 bindPicks("#cpick .qchip","c",v=>{ pickC=v; });
-$("wPrev").onclick=()=>{ curWeek=weekStart(curWeek||cur); curWeek.setDate(curWeek.getDate()-7); renderWeek(); };
-$("wNext").onclick=()=>{ curWeek=weekStart(curWeek||cur); curWeek.setDate(curWeek.getDate()+7); renderWeek(); };
+function gotoWeek(delta){
+  const d=weekStart(curWeek||cur); d.setDate(d.getDate()+delta*7);
+  openWeek(d); renderTasks(); renderWeek();
+}
+$("wPrev").onclick=()=>gotoWeek(-1);
+$("wNext").onclick=()=>gotoWeek(1);
 $("wReset").onclick=()=>{
   if(confirm("Đặt lại danh sách vai trò của tuần này về mặc định? Hòn đá lớn đã ghi sẽ mất.")){
-    saveWeek({roles:DEFAULT_ROLES.map(r=>({name:r,rock:"",done:false}))}); renderWeek();
+    week.roles=DEFAULT_ROLES.map(r=>({name:r,rock:"",done:false})); saveWeek(); renderWeek();
   }
 };
 $("prev").onclick=()=>{ cur.setDate(cur.getDate()-1); load(); };
@@ -1318,6 +1395,27 @@ $("shuffleV").onclick=()=>{ state.words=drawUnseen(ALLW,"seen:v",3); renderVocab
 $("shuffleT").onclick=()=>{ state.topic=drawUnseen(ALLT,"seen:t",1)[0]; state.topicDone=false; renderTopic(); save(); };
 let noteTimer=null;
 $("note").addEventListener("input",e=>{ state.note=e.target.value; clearTimeout(noteTimer); noteTimer=setTimeout(save,700); });
+function addLog(){
+  const i=$("logInput"), v=i.value.trim(); if(!v) return;
+  const items=getJSON("log:list",[]);
+  items.unshift({text:v,type:pickL,done:false,date:iso(new Date())});
+  setJSON("log:list",items); i.value=""; renderLog(); flashSaved();
+}
+$("logAdd").onclick=addLog;
+$("logInput").addEventListener("keydown",e=>{ if(e.key==="Enter") addLog(); });
+bindPicks("#logpick .qchip","t",v=>{ pickL=v; });
+$("logCopy").onclick=()=>{
+  const txt=logText();
+  if(!txt){ $("logHint").textContent="Không có mục nào chưa xử lý để chép."; return; }
+  const done=()=>{ $("logHint").textContent="Đã chép. Dán vào cuộc trò chuyện với Claude."; };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,()=>{ prompt("Chép đoạn dưới đây:",txt); });
+  }else{ prompt("Chép đoạn dưới đây:",txt); }
+};
+$("logClear").onclick=()=>{
+  const items=getJSON("log:list",[]).filter(i=>!i.done);
+  setJSON("log:list",items); renderLog(); $("logHint").textContent="Đã xoá các mục đã xử lý.";
+};
 $("exportBtn").onclick=()=>exportData(false);
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").addEventListener("change",e=>{ if(e.target.files[0]) importData(e.target.files[0]); e.target.value=""; });
@@ -1333,7 +1431,7 @@ window.addEventListener("error",function(ev){
   b.textContent="Lỗi: "+(ev.message||"")+" · dòng "+(ev.lineno||"?");
   document.body.appendChild(b);
 });
-load(); refreshStreak(); renderBackupStatus(); setTimeout(backupReminder,1500);
+load(); renderLog(); refreshStreak(); renderBackupStatus();
 </script>
 </body>
 </html>
