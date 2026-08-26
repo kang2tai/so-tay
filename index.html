@@ -88,6 +88,12 @@ input[type=text]{flex:1;font:inherit;padding:12px 14px;border:1px solid var(--ha
   color:var(--cream);border-radius:3px;min-width:0}
 input[type=text]::placeholder{color:#66807D}
 input:focus,textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+.mic{flex:none;width:46px;border:1px solid var(--hair);background:rgba(0,0,0,.3);border-radius:3px;
+  color:var(--dim);font-size:17px;line-height:1;transition:.16s;display:grid;place-items:center}
+.mic:hover{border-color:var(--brass);color:var(--brass)}
+.mic.rec{background:var(--q1);border-color:var(--q1);color:#fff;animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.mic.off{display:none}
 .addbtn{background:var(--brass);color:#0B1413;border:none;padding:0 20px;border-radius:3px;font-weight:600;transition:.16s}
 .addbtn:hover{background:#E8C13A}
 .qpick{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
@@ -309,11 +315,13 @@ textarea::placeholder{color:#66807D}
 
   <section>
     <div class="eyebrow"><h2>Ma trận Quản trị Thời gian</h2><div class="rule"></div><div class="meta" id="taskMeta">0/0</div></div>
-    <p class="lede"><b>Cấp bách:</b> mức độ khẩn cấp phải làm — hoặc có vẻ phải làm — một việc gì.
+    <p class="lede">Việc quản lý theo tuần. Việc chưa hoàn thành tự chuyển sang tuần sau cho tới khi xong.
+      <b>Cấp bách:</b> mức độ khẩn cấp phải làm — hoặc có vẻ phải làm — một việc gì.
       <b>Quan trọng:</b> mức độ một việc đóng góp vào mục đích sống, vai trò, giá trị và mục tiêu của bạn.</p>
     <div class="compose">
       <div class="row">
         <input type="text" id="taskInput" placeholder="Việc cần làm tuần này…" />
+        <button class="mic" id="micTask" aria-label="Đọc để nhập">🎤</button>
         <button class="addbtn" id="addBtn">Thêm</button>
       </div>
       <div class="qpick" id="qpick">
@@ -337,6 +345,7 @@ textarea::placeholder{color:#66807D}
     <div class="compose">
       <div class="row">
         <input type="text" id="cInput" placeholder="Điều đang bận tâm…" />
+        <button class="mic" id="micC" aria-label="Đọc để nhập">🎤</button>
         <button class="addbtn" id="cAdd">Thêm</button>
       </div>
       <div class="qpick" id="cpick">
@@ -383,6 +392,10 @@ textarea::placeholder{color:#66807D}
   <section>
     <div class="eyebrow"><h2>Ghi chú cuối ngày</h2><div class="rule"></div></div>
     <textarea id="note" placeholder="Hôm nay xong được gì, còn vướng gì…"></textarea>
+    <div class="backup" style="margin-top:9px">
+      <button class="mic" id="micNote" style="width:auto;padding:6px 14px;border-radius:999px;font-size:13px">🎤 Đọc ghi chú</button>
+      <span class="hint" id="micHint"></span>
+    </div>
   </section>
 
   <section>
@@ -392,6 +405,7 @@ textarea::placeholder{color:#66807D}
     <div class="compose">
       <div class="row">
         <input type="text" id="logInput" placeholder="Lỗi gặp phải hoặc điều muốn thêm…" />
+        <button class="mic" id="micLog" aria-label="Đọc để nhập">🎤</button>
         <button class="addbtn" id="logAdd">Ghi</button>
       </div>
       <div class="qpick" id="logpick">
@@ -983,6 +997,11 @@ const DEFAULT_ROLES=[
 ];
 let cur=new Date(), pickQ=1, pickC="in", pickL="loi";
 const LTYPE={loi:"Lỗi",them:"Muốn thêm",sua:"Chỉnh sửa"};
+const BLANK=()=>({vocab:{},note:"",topicDone:false,words:[],topic:null,circle:[],renew:{}});
+let state=BLANK();
+const $=id=>document.getElementById(id);
+const iso=d=>{ const t=new Date(d.getTime()-d.getTimezoneOffset()*6e4); return t.toISOString().slice(0,10); };
+const key=d=>"plan:"+iso(d);
 /* tuần ISO: thứ hai đầu tuần */
 function weekStart(d){ const x=new Date(d); const g=(x.getDay()+6)%7; x.setDate(x.getDate()-g); x.setHours(0,0,0,0); return x; }
 function weekKey(d){ const m=weekStart(d); return "week:"+iso(m); }
@@ -995,7 +1014,7 @@ function openWeek(d){
   if(!week.tasks) week.tasks=[];
   if(weekKeyCur===weekKey(new Date())) carryOver();
 }
-function saveWeek(){ setJSON(weekKeyCur,week); flashSaved(); updateStamp(); refreshStreak(); }
+function saveWeek(w){ if(w) week=w; if(!weekKeyCur) openWeek(cur); setJSON(weekKeyCur,week); flashSaved(); updateStamp(); refreshStreak(); }
 /* việc chưa xong ở tuần trước (và ở bản cũ lưu theo ngày) được chuyển sang tuần hiện tại */
 function carryOver(){
   let moved=0;
@@ -1017,6 +1036,8 @@ function carryOver(){
   });
   if(moved) setJSON(weekKeyCur,week);
 }
+
+function loadWeek(){ if(!week||!weekKeyCur) openWeek(cur); return week; }
 
 /* ============ Nội dung không lặp ============ */
 function drawUnseen(pool,seenKey,n){
@@ -1076,6 +1097,7 @@ function render(){
 }
 
 function renderTasks(){
+  const w=loadWeek(), TS=w.tasks;
   const g=$("grid"); g.innerHTML="";
   [1,2,3,4].forEach(q=>{
     const Q=QUAD[q];
@@ -1102,6 +1124,8 @@ function renderTasks(){
       b.onclick=()=>{ week.tasks[i].done=!week.tasks[i].done; renderTasks(); saveWeek(); };
       const s=document.createElement("div"); s.className="tt";
       if(t.role){ const tag=document.createElement("span"); tag.className="roletag"; tag.textContent=t.role; s.appendChild(tag); }
+      if(t.carried||t.from){ const c=document.createElement("span"); c.className="roletag"; c.style.color="#D9553A";
+        c.style.borderColor="rgba(217,85,58,.5)"; c.textContent="chuyển tiếp"; c.title="Việc chưa xong từ tuần trước"; s.appendChild(c); }
       if(t.carried&&!t.done){ const c2=document.createElement("span"); c2.className="roletag carried"; c2.textContent="chuyển tiếp"; s.appendChild(c2); }
       s.appendChild(document.createTextNode(t.text));
       const x=document.createElement("button"); x.className="del"; x.textContent="×";
@@ -1112,7 +1136,7 @@ function renderTasks(){
     box.appendChild(ul); g.appendChild(box);
   });
   const done=week.tasks.filter(t=>t.done).length;
-  $("taskMeta").textContent=done+"/"+week.tasks.length+" hoàn thành";
+  $("taskMeta").textContent=done+"/"+week.tasks.length+" hoàn thành trong tuần";
   renderFocus();
 }
 
@@ -1353,6 +1377,35 @@ function importData(file){
   fr.readAsText(file);
 }
 
+/* ============ Nhập bằng giọng nói (tiếng Việt) ============ */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function attachMic(btnId,targetId,onDone){
+  const btn=$(btnId), target=$(targetId);
+  if(!btn) return;
+  if(!SR){ btn.classList.add("off"); if($("micHint")) $("micHint").textContent="Trình duyệt này chưa hỗ trợ nhập bằng giọng nói — dùng nút micro trên bàn phím."; return; }
+  let rec=null, on=false;
+  btn.onclick=()=>{
+    if(on&&rec){ rec.stop(); return; }
+    rec=new SR(); rec.lang="vi-VN"; rec.interimResults=true; rec.continuous=false;
+    const base=target.value?target.value+" ":"";
+    rec.onstart=()=>{ on=true; btn.classList.add("rec"); };
+    rec.onresult=e=>{
+      let s="";
+      for(let i=0;i<e.results.length;i++) s+=e.results[i][0].transcript;
+      target.value=base+s;
+    };
+    rec.onerror=e=>{
+      btn.classList.remove("rec"); on=false;
+      if($("micHint")&&e.error==="not-allowed") $("micHint").textContent="Chưa được cấp quyền micro. Vào Cài đặt → Safari → Micrô để bật.";
+    };
+    rec.onend=()=>{
+      btn.classList.remove("rec"); on=false;
+      if(target.value.trim()&&onDone) onDone();
+    };
+    try{ rec.start(); }catch(err){}
+  };
+}
+
 /* ============ Tương tác ============ */
 function addTask(){
   const i=$("taskInput"), v=i.value.trim(); if(!v) return;
@@ -1416,6 +1469,10 @@ $("logClear").onclick=()=>{
   const items=getJSON("log:list",[]).filter(i=>!i.done);
   setJSON("log:list",items); renderLog(); $("logHint").textContent="Đã xoá các mục đã xử lý.";
 };
+attachMic("micTask","taskInput",null);
+attachMic("micC","cInput",null);
+attachMic("micLog","logInput",null);
+attachMic("micNote","note",()=>{ state.note=$("note").value; save(); });
 $("exportBtn").onclick=()=>exportData(false);
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").addEventListener("change",e=>{ if(e.target.files[0]) importData(e.target.files[0]); e.target.value=""; });
